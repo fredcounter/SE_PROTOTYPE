@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Discovery - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .page-header {
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-sm);
+            font-family: var(--font-primary);
+        }
+
+        .page-subtitle {
+            color: var(--gray-medium);
+            font-size: 1.1rem;
+        }
+
+        .discovery-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: var(--spacing-xl);
+        }
+
+        .filters-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            height: fit-content;
+            position: sticky;
+            top: 120px;
+        }
+
+        .filters-title {
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-lg);
+            font-weight: 600;
+        }
+
+        .filter-section {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .filter-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-md);
+            display: block;
+        }
+
+        .skill-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+        }
+
+        .skill-chip {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-xl);
+            font-size: 0.8rem;
+            color: var(--white);
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .skill-chip:hover,
+        .skill-chip.selected {
+            background: var(--accent);
+            color: var(--primary);
+            border-color: var(--accent);
+        }
+
+        .range-slider {
+            width: 100%;
+            margin: var(--spacing-md) 0;
+        }
+
+        .range-value {
+            text-align: center;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: var(--spacing-sm);
+        }
+
+        .university-list {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-sm);
+            background: var(--primary-alpha-30);
+        }
+
+        .university-item {
+            padding: var(--spacing-sm) var(--spacing-md);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            color: var(--white);
+            font-size: 0.9rem;
+        }
+
+        .university-item:hover {
+            background: var(--accent-alpha-20);
+        }
+
+        .university-item input[type="checkbox"] {
+            margin-right: var(--spacing-sm);
+            accent-color: var(--accent);
+        }
+
+        .clear-filters {
+            width: 100%;
+            margin-top: var(--spacing-lg);
+        }
+
+        .results-area {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-bar {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .search-container {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-medium);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 45px;
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-xl);
+            color: var(--white);
+            font-size: 1rem;
+        }
+
+        .ai-match-btn {
+            white-space: nowrap;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .results-count {
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+        }
+
+        .sort-label {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .candidate-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .candidate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-alpha-10), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .candidate-card:hover::before {
+            left: 100%;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 40px var(--accent-alpha-20);
+        }
+
+        .candidate-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .candidate-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: var(--spacing-md);
+            border: 3px solid var(--accent-alpha-20);
+            transition: var(--transition-normal);
+        }
+
+        .candidate-card:hover .candidate-avatar {
+            border-color: var(--accent);
+        }
+
+        .candidate-info {
+            flex: 1;
+        }
+
+        .candidate-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .candidate-title {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .candidate-university {
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        .match-score {
+            text-align: center;
+            margin-left: var(--spacing-md);
+        }
+
+        .match-percentage {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+            line-height: 1;
+        }
+
+        .match-label {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .candidate-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            text-align: center;
+        }
+
+        .stat {
+            background: var(--primary-alpha-30);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--accent-alpha-20);
+        }
+
+        .stat-number {
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+            font-size: 1.1rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--gray-medium);
+            text-transform: uppercase;
+        }
+
+        .candidate-skills {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+        }
+
+        .skill-tag {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            color: var(--white);
+        }
+
+        .skill-tag.highlighted {
+            background: var(--accent-alpha-20);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .candidate-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: var(--spacing-sm);
+            font-size: 0.9rem;
+        }
+
+        .featured-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            color: var(--primary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .ai-match-modal {
+            max-width: 500px;
+        }
+
+        .ai-suggestions {
+            background: var(--accent-alpha-10);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .ai-title {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .suggestion-item {
+            background: var(--primary-alpha-30);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--spacing-sm);
+            border-left: 4px solid var(--accent);
+        }
+
+        .suggestion-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .suggestion-title {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .suggestion-desc {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xxl);
+            color: var(--gray-medium);
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.5;
+        }
+
+        @media (max-width: 1024px) {
+            .discovery-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-panel {
+                position: static;
+                margin-bottom: var(--spacing-lg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .candidates-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .results-header {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                align-items: flex-start;
+            }
+
+            .candidate-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="create-challenge.html">Create Challenge</a></li>
+                <li><a href="manage-challenges.html">Manage Challenges</a></li>
+                <li><a href="talent-discovery.html" class="active">Find Talent</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=Maria+Santos&background=67FFF2&color=2A3056" alt="Profile" class="user-avatar">
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">🏢 Company Profile</a>
+                        <a href="manage-challenges.html" class="dropdown-item">📋 My Challenges</a>
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Company Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="create-challenge.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">➕</span>
+                    Create Challenge
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="manage-challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📋</span>
+                    Manage Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="talent-discovery.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">🎯</span>
+                    Find Talent
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Discover Talent</h1>
+            <p class="page-subtitle">Find the perfect candidates for your team using AI-powered matching</p>
+        </div>
+
+        <div class="discovery-layout">
+            <!-- Filters Panel -->
+            <aside class="filters-panel">
+                <div class="filters-title">🎯 Smart Filters</div>
+
+                <div class="filter-section">
+                    <span class="filter-label">Skills</span>
+                    <div class="skill-chips" id="skillFilters">
+                        <div class="skill-chip" data-skill="JavaScript">JavaScript</div>
+                        <div class="skill-chip" data-skill="React">React</div>
+                        <div class="skill-chip" data-skill="Python">Python</div>
+                        <div class="skill-chip" data-skill="Node.js">Node.js</div>
+                        <div class="skill-chip" data-skill="UI/UX">UI/UX</div>
+                        <div class="skill-chip" data-skill="Java">Java</div>
+                        <div class="skill-chip" data-skill="SQL">SQL</div>
+                        <div class="skill-chip" data-skill="Machine Learning">ML</div>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <span class="filter-label">Experience Level</span>
+                    <select class="form-input form-select" id="experienceFilter">
+                        <option value="">All Levels</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div class="filter-section">
+                    <span class="filter-label">Match Score</span>
+                    <input type="range" class="range-slider" id="matchScore" min="0" max="100" value="70">
+                    <div class="range-value" id="matchScoreValue">70%+</div>
+                </div>
+
+                <div class="filter-section">
+                    <span class="filter-label">Universities</span>
+                    <div class="university-list">
+                        <div class="university-item">
+                            <input type="checkbox" id="wmsu"> Western Mindanao State University
+                        </div>
+                        <div class="university-item">
+                            <input type="checkbox" id="adzu"> Ateneo de Zamboanga University
+                        </div>
+                        <div class="university-item">
+                            <input type="checkbox" id="udz"> Universidad de Zamboanga
+                        </div>
+                        <div class="university-item">
+                            <input type="checkbox" id="ama"> AMA Computer College
+                        </div>
+                        <div class="university-item">
+                            <input type="checkbox" id="jrmsu"> Jose Rizal Memorial State University
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-outline clear-filters" onclick="clearAllFilters()">Clear All Filters</button>
+            </aside>
+
+            <!-- Results Area -->
+            <div class="results-area">
+                <!-- Search Bar -->
+                <div class="search-bar">
+                    <div class="search-container">
+                        <div class="search-input-wrapper">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Search by name, skills, or university...">
+                        </div>
+                        <button class="btn btn-primary ai-match-btn" data-modal="aiMatchModal">
+                            🤖 AI Match
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Header -->
+                <div class="results-header">
+                    <div class="results-count">
+                        Showing <span id="resultsCount">24</span> candidates
+                    </div>
+                    <div class="sort-controls">
+                        <span class="sort-label">Sort by:</span>
+                        <select class="form-input form-select" id="sortBy">
+                            <option value="match">Best Match</option>
+                            <option value="score">Highest Score</option>
+                            <option value="experience">Experience</option>
+                            <option value="recent">Recently Active</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Candidates Grid -->
+                <div class="candidates-grid" id="candidatesGrid">
+                    <!-- Candidates will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- AI Match Modal -->
+    <div id="aiMatchModal" class="modal-overlay">
+        <div class="modal ai-match-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🤖 AI Talent Matching</h3>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="ai-suggestions">
+                    <div class="ai-title">
+                        🎯 Smart Suggestions
+                    </div>
+                    <div class="suggestion-item">
+                        <div class="suggestion-title">Focus on React Developers</div>
+                        <div class="suggestion-desc">Based on your recent challenges, candidates with React skills show 85% higher success rates</div>
+                    </div>
+                    <div class="suggestion-item">
+                        <div class="suggestion-title">Consider WMSU Students</div>
+                        <div class="suggestion-desc">Western Mindanao State University has produced 67% of your successful hires</div>
+                    </div>
+                    <div class="suggestion-item">
+                        <div class="suggestion-title">Look for Full-Stack Skills</div>
+                        <div class="suggestion-desc">Candidates with both frontend and backend skills fit your challenge patterns best</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Describe your ideal candidate:</label>
+                    <textarea class="form-input form-textarea" rows="3" placeholder="e.g., Looking for a creative developer with strong problem-solving skills..."></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button class="btn btn-outline flex-grow modal-close">Cancel</button>
+                    <button class="btn btn-primary flex-grow" onclick="applyAIMatch()">Apply AI Filters</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        // Mock candidates data
+        const mockCandidates = [
+            {
+                id: 1,
+                name: "James Rodriguez",
+                title: "4th Year Computer Science",
+                university: "Western Mindanao State University",
+                avatar: "https://ui-avatars.com/api/?name=James+Rodriguez&background=43B0AF&color=fff",
+                matchScore: 95,
+                skills: ["JavaScript", "React", "Node.js", "Python", "MongoDB"],
+                stats: { challenges: 12, points: 2450, rank: "Advanced" },
+                featured: true,
+                experience: "intermediate"
+            },
+            {
+                id: 2,
+                name: "Maria Gonzalez",
+                title: "3rd Year Information Technology",
+                university: "Ateneo de Zamboanga University",
+                avatar: "https://ui-avatars.com/api/?name=Maria+Gonzalez&background=67FFF2&color=2A3056",
+                matchScore: 92,
+                skills: ["UI/UX", "Figma", "JavaScript", "CSS", "Prototyping"],
+                stats: { challenges: 8, points: 1680, rank: "Intermediate" },
+                featured: false,
+                experience: "intermediate"
+            },
+            {
+                id: 3,
+                name: "Carlos Santos",
+                title: "Graduate Data Science",
+                university: "Universidad de Zamboanga",
+                avatar: "https://ui-avatars.com/api/?name=Carlos+Santos&background=81EC86&color=2A3056",
+                matchScore: 88,
+                skills: ["Python", "Machine Learning", "SQL", "TensorFlow", "Pandas"],
+                stats: { challenges: 15, points: 3200, rank: "Advanced" },
+                featured: true,
+                experience: "advanced"
+            },
+            {
+                id: 4,
+                name: "Lisa Chen",
+                title: "2nd Year Computer Engineering",
+                university: "Western Mindanao State University",
+                avatar: "https://ui-avatars.com/api/?name=Lisa+Chen&background=448B5C&color=fff",
+                matchScore: 86,
+                skills: ["Java", "Spring", "MySQL", "Android", "Git"],
+                stats: { challenges: 6, points: 1200, rank: "Beginner" },
+                featured: false,
+                experience: "beginner"
+            },
+            {
+                id: 5,
+                name: "Miguel Torres",
+                title: "4th Year Software Engineering",
+                university: "Ateneo de Zamboanga University",
+                avatar: "https://ui-avatars.com/api/?name=Miguel+Torres&background=294933&color=fff",
+                matchScore: 84,
+                skills: ["C#", ".NET", "Azure", "SQL Server", "DevOps"],
+                stats: { challenges: 10, points: 2100, rank: "Intermediate" },
+                featured: false,
+                experience: "intermediate"
+            }
+        ];
+
+        let filteredCandidates = [...mockCandidates];
+        let selectedSkills = [];
+
+        function renderCandidates(candidates = filteredCandidates) {
+            const grid = document.getElementById('candidatesGrid');
+            
+            if (candidates.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">👤</div>
+                        <div style="font-size: 1.5rem; color: var(--white); margin-bottom: var(--spacing-md);">No candidates found</div>
+                        <p>Try adjusting your filters or search criteria</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = candidates.map(candidate => `
+                <div class="candidate-card" onclick="viewCandidate(${candidate.id})">
+                    ${candidate.featured ? '<div class="featured-badge">Top Match</div>' : ''}
+                    
+                    <div class="candidate-header">
+                        <img src="${candidate.avatar}" alt="${candidate.name}" class="candidate-avatar">
+                        <div class="candidate-info">
+                            <div class="candidate-name">${candidate.name}</div>
+                            <div class="candidate-title">${candidate.title}</div>
+                            <div class="candidate-university">${candidate.university}</div>
+                        </div>
+                        <div class="match-score">
+                            <span class="match-percentage">${candidate.matchScore}%</span>
+                            <span class="match-label">Match</span>
+                        </div>
+                    </div>
+
+                    <div class="candidate-stats">
+                        <div class="stat">
+                            <span class="stat-number">${candidate.stats.challenges}</span>
+                            <span class="stat-label">Challenges</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">${candidate.stats.points}</span>
+                            <span class="stat-label">Points</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">${candidate.stats.rank}</span>
+                            <span class="stat-label">Rank</span>
+                        </div>
+                    </div>
+
+                    <div class="candidate-skills">
+                        <div class="skill-tags">
+                            ${candidate.skills.map(skill => 
+                                `<span class="skill-tag ${selectedSkills.includes(skill) ? 'highlighted' : ''}">${skill}</span>`
+                            ).join('')}
+                        </div>
+                    </div>
+
+                    <div class="candidate-actions">
+                        <button class="btn btn-outline action-btn" onclick="event.stopPropagation(); viewProfile(${candidate.id})">
+                            View Profile
+                        </button>
+                        <button class="btn btn-primary action-btn" onclick="event.stopPropagation(); contactCandidate(${candidate.id})">
+                            Contact
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('resultsCount').textContent = candidates.length;
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const experience = document.getElementById('experienceFilter').value;
+            const minMatchScore = parseInt(document.getElementById('matchScore').value);
+
+            filteredCandidates = mockCandidates.filter(candidate => {
+                const matchesSearch = !search || 
+                    candidate.name.toLowerCase().includes(search) ||
+                    candidate.university.toLowerCase().includes(search) ||
+                    candidate.skills.some(skill => skill.toLowerCase().includes(search));
+                
+                const matchesExperience = !experience || candidate.experience === experience;
+                const matchesScore = candidate.matchScore >= minMatchScore;
+                const matchesSkills = selectedSkills.length === 0 || 
+                    selectedSkills.some(skill => candidate.skills.includes(skill));
+
+                return matchesSearch && matchesExperience && matchesScore && matchesSkills;
+            });
+
+            renderCandidates();
+        }
+
+        function clearAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('experienceFilter').value = '';
+            document.getElementById('matchScore').value = 70;
+            document.getElementById('matchScoreValue').textContent = '70%+';
+            
+            selectedSkills = [];
+            document.querySelectorAll('.skill-chip').forEach(chip => {
+                chip.classList.remove('selected');
+            });
+
+            document.querySelectorAll('.university-list input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+
+            applyFilters();
+        }
+
+        function viewCandidate(candidateId) {
+            zamhack.showToast('Opening candidate profile...', 'info');
+        }
+
+        function viewProfile(candidateId) {
+            zamhack.showToast('Viewing detailed profile...', 'info');
+        }
+
+        function contactCandidate(candidateId) {
+            const candidate = mockCandidates.find(c => c.id === candidateId);
+            zamhack.showToast(`Sending message to ${candidate.name}...`, 'success');
+        }
+
+        function applyAIMatch() {
+            // Simulate AI matching
+            selectedSkills = ['React', 'JavaScript', 'Node.js'];
+            document.getElementById('experienceFilter').value = 'intermediate';
+            document.getElementById('matchScore').value = 85;
+            document.getElementById('matchScoreValue').textContent = '85%+';
+
+            // Update UI
+            document.querySelectorAll('.skill-chip').forEach(chip => {
+                chip.classList.remove('selected');
+                if (selectedSkills.includes(chip.dataset.skill)) {
+                    chip.classList.add('selected');
+                }
+            });
+
+            applyFilters();
+            zamhack.closeModal();
+            zamhack.showToast('AI filters applied successfully!', 'success');
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCandidates();
+
+            // Skill chips
+            document.querySelectorAll('.skill-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    const skill = this.dataset.skill;
+                    if (selectedSkills.includes(skill)) {
+                        selectedSkills = selectedSkills.filter(s => s !== skill);
+                        this.classList.remove('selected');
+                    } else {
+                        selectedSkills.push(skill);
+                        this.classList.add('selected');
+                    }
+                    applyFilters();
+                });
+            });
+
+            // Match score slider
+            document.getElementById('matchScore').addEventListener('input', function() {
+                document.getElementById('matchScoreValue').textContent = this.value + '%+';
+                applyFilters();
+            });
+
+            // Other filters
+            document.getElementById('experienceFilter').addEventListener('change', applyFilters);
+            document.getElementById('searchInput').addEventListener('input', 
+                zamhack.debounce(applyFilters, 300));
+
+            // Sort functionality
+            document.getElementById('sortBy').addEventListener('change', function() {
+                const sortBy = this.value;
+                
+                filteredCandidates.sort((a, b) => {
+                    switch (sortBy) {
+                        case 'match':
+                            return b.matchScore - a.matchScore;
+                        case 'score':
+                            return b.stats.points - a.stats.points;
+                        case 'experience':
+                            const expOrder = { 'beginner': 0, 'intermediate': 1, 'advanced': 2 };
+                            return expOrder[b.experience] - expOrder[a.experience];
+                        case 'recent':
+                            return Math.random() - 0.5; // Simulate recent activity
+                        default:
+                            return 0;
+                    }
+                });
+                
+                renderCandidates();
+            });
+
+            // University checkboxes
+            document.querySelectorAll('.university-list input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', applyFilters);
+            });
+
+            // Add loading animation for candidate cards
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.candidate-card');
+                cards.forEach((card, index) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.transition = 'all 0.5s ease-out';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, index * 100);
+                });
+            }, 100);
+        });
+    </script>
+</body>
+</html>

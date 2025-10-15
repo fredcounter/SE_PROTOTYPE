@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .dashboard-header {
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .welcome-section {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: -30%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, var(--secondary-alpha-10) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .welcome-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-text h1 {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-text p {
+            color: var(--gray-medium);
+            margin-bottom: 0;
+        }
+
+        .company-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .stat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-alpha-10), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px var(--accent-alpha-20);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-md);
+            font-size: 1.25rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            margin-top: var(--spacing-xs);
+        }
+
+        .stat-change.positive {
+            color: var(--supporting-3);
+        }
+
+        .stat-change.negative {
+            color: #dc3545;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .section-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            height: fit-content;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .challenge-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+            transition: var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .challenge-item:hover {
+            border-color: var(--accent);
+            background: var(--accent-alpha-10);
+        }
+
+        .challenge-info {
+            flex: 1;
+        }
+
+        .challenge-title {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .challenge-meta {
+            font-size: 0.875rem;
+            color: var(--gray-medium);
+        }
+
+        .challenge-stats {
+            display: flex;
+            gap: var(--spacing-lg);
+            text-align: center;
+        }
+
+        .challenge-stat {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .challenge-stat-label {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+            display: block;
+        }
+
+        .status-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: var(--radius-xl);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--supporting-3);
+            border: 1px solid var(--supporting-3);
+        }
+
+        .status-draft {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .status-completed {
+            background: rgba(103, 255, 242, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .candidate-item {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+            transition: var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .candidate-item:hover {
+            border-color: var(--accent);
+            background: var(--accent-alpha-10);
+        }
+
+        .candidate-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: var(--spacing-md);
+            border: 2px solid var(--accent-alpha-20);
+        }
+
+        .candidate-info {
+            flex: 1;
+        }
+
+        .candidate-name {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .candidate-skills {
+            font-size: 0.875rem;
+            color: var(--gray-medium);
+        }
+
+        .candidate-score {
+            text-align: center;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .candidate-score-label {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+            display: block;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .chart-container {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            height: 250px;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-md);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.3; }
+            50% { transform: scale(1.1) rotate(180deg); opacity: 0.6; }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .welcome-content {
+                flex-direction: column;
+                text-align: center;
+                gap: var(--spacing-lg);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .challenge-stats {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="create-challenge.html">Create Challenge</a></li>
+                <li><a href="manage-challenges.html">Manage Challenges</a></li>
+                <li><a href="talent-discovery.html">Find Talent</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=Maria+Santos&background=67FFF2&color=2A3056" alt="Profile" class="user-avatar">
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">🏢 Company Profile</a>
+                        <a href="manage-challenges.html" class="dropdown-item">📋 My Challenges</a>
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Company Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="create-challenge.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">➕</span>
+                    Create Challenge
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="manage-challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📋</span>
+                    Manage Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="talent-discovery.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🎯</span>
+                    Find Talent
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">👥</span>
+                    Talent Pipeline
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📊</span>
+                    Analytics
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">⚙️</span>
+                    Settings
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <div class="welcome-text">
+                    <h1>Welcome back, <span data-user-name>Maria</span>! 🏢</h1>
+                    <p>TechConnect Zamboanga • Manage your talent acquisition and challenges</p>
+                </div>
+                <div class="company-info">
+                    <div class="company-logo">TC</div>
+                    <div class="quick-actions">
+                        <a href="create-challenge.html" class="btn btn-primary">Create Challenge</a>
+                        <a href="talent-discovery.html" class="btn btn-secondary">Find Talent</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <span class="stat-number">5</span>
+                <div class="stat-label">Active Challenges</div>
+                <div class="stat-change positive">+2 this month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <span class="stat-number">128</span>
+                <div class="stat-label">Total Applicants</div>
+                <div class="stat-change positive">+24 this week</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💼</div>
+                <span class="stat-number">18</span>
+                <div class="stat-label">Successful Hires</div>
+                <div class="stat-change positive">+3 this month</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <span class="stat-number">4.8</span>
+                <div class="stat-label">Company Rating</div>
+                <div class="stat-change positive">+0.2 this quarter</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <span class="stat-number">₱75K</span>
+                <div class="stat-label">Cost per Hire</div>
+                <div class="stat-change negative">-₱15K saved</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Active Challenges -->
+            <div class="section-card">
+                <div class="section-title">
+                    <span>🎯 Active Challenges</span>
+                    <a href="manage-challenges.html" class="btn btn-sm btn-outline">Manage All</a>
+                </div>
+
+                <div class="challenge-item" onclick="window.location.href='manage-challenges.html'">
+                    <div class="challenge-info">
+                        <div class="challenge-title">E-commerce Platform Development</div>
+                        <div class="challenge-meta">Created 2 weeks ago • Ends in 5 days</div>
+                    </div>
+                    <div class="challenge-stats">
+                        <div>
+                            <span class="challenge-stat">45</span>
+                            <span class="challenge-stat-label">Applicants</span>
+                        </div>
+                        <div>
+                            <span class="challenge-stat">12</span>
+                            <span class="challenge-stat-label">Submissions</span>
+                        </div>
+                    </div>
+                    <div class="status-badge status-active">Active</div>
+                </div>
+
+                <div class="challenge-item" onclick="window.location.href='manage-challenges.html'">
+                    <div class="challenge-info">
+                        <div class="challenge-title">Mobile App UI/UX Design</div>
+                        <div class="challenge-meta">Created 1 week ago • Ends in 2 days</div>
+                    </div>
+                    <div class="challenge-stats">
+                        <div>
+                            <span class="challenge-stat">32</span>
+                            <span class="challenge-stat-label">Applicants</span>
+                        </div>
+                        <div>
+                            <span class="challenge-stat">8</span>
+                            <span class="challenge-stat-label">Submissions</span>
+                        </div>
+                    </div>
+                    <div class="status-badge status-active">Active</div>
+                </div>
+
+                <div class="challenge-item" onclick="window.location.href='create-challenge.html'">
+                    <div class="challenge-info">
+                        <div class="challenge-title">Data Analytics Dashboard</div>
+                        <div class="challenge-meta">Draft • Ready for review</div>
+                    </div>
+                    <div class="challenge-stats">
+                        <div>
+                            <span class="challenge-stat">-</span>
+                            <span class="challenge-stat-label">Applicants</span>
+                        </div>
+                        <div>
+                            <span class="challenge-stat">-</span>
+                            <span class="challenge-stat-label">Submissions</span>
+                        </div>
+                    </div>
+                    <div class="status-badge status-draft">Draft</div>
+                </div>
+            </div>
+
+            <!-- Top Candidates -->
+            <div class="section-card">
+                <div class="section-title">
+                    <span>⭐ Top Candidates</span>
+                    <a href="talent-discovery.html" class="btn btn-sm btn-outline">View All</a>
+                </div>
+
+                <div class="candidate-item" onclick="window.location.href='talent-discovery.html'">
+                    <img src="https://ui-avatars.com/api/?name=James+Rodriguez&background=43B0AF&color=fff" alt="James Rodriguez" class="candidate-avatar">
+                    <div class="candidate-info">
+                        <div class="candidate-name">James Rodriguez</div>
+                        <div class="candidate-skills">React, Node.js, Python</div>
+                    </div>
+                    <div class="candidate-score">
+                        <span>95</span>
+                        <span class="candidate-score-label">Score</span>
+                    </div>
+                </div>
+
+                <div class="candidate-item" onclick="window.location.href='talent-discovery.html'">
+                    <img src="https://ui-avatars.com/api/?name=Maria+Gonzalez&background=67FFF2&color=2A3056" alt="Maria Gonzalez" class="candidate-avatar">
+                    <div class="candidate-info">
+                        <div class="candidate-name">Maria Gonzalez</div>
+                        <div class="candidate-skills">UI/UX Design, Figma</div>
+                    </div>
+                    <div class="candidate-score">
+                        <span>92</span>
+                        <span class="candidate-score-label">Score</span>
+                    </div>
+                </div>
+
+                <div class="candidate-item" onclick="window.location.href='talent-discovery.html'">
+                    <img src="https://ui-avatars.com/api/?name=Carlos+Santos&background=81EC86&color=2A3056" alt="Carlos Santos" class="candidate-avatar">
+                    <div class="candidate-info">
+                        <div class="candidate-name">Carlos Santos</div>
+                        <div class="candidate-skills">Data Science, Machine Learning</div>
+                    </div>
+                    <div class="candidate-score">
+                        <span>88</span>
+                        <span class="candidate-score-label">Score</span>
+                    </div>
+                </div>
+
+                <div class="candidate-item" onclick="window.location.href='talent-discovery.html'">
+                    <img src="https://ui-avatars.com/api/?name=Lisa+Chen&background=448B5C&color=fff" alt="Lisa Chen" class="candidate-avatar">
+                    <div class="candidate-info">
+                        <div class="candidate-name">Lisa Chen</div>
+                        <div class="candidate-skills">Full-Stack Development</div>
+                    </div>
+                    <div class="candidate-score">
+                        <span>86</span>
+                        <span class="candidate-score-label">Score</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <section class="analytics-section">
+            <div class="section-title">
+                <span>📊 Analytics Overview</span>
+                <a href="#" class="btn btn-sm btn-outline">View Details</a>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="chart-container">
+                    <div class="chart-title">Application Trends</div>
+                    <div data-chart="line" style="height: 180px;"></div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">Skill Distribution</div>
+                    <div data-chart="doughnut" style="height: 180px;"></div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">Hiring Success Rate</div>
+                    <div data-chart="bar" style="height: 180px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recent Activity -->
+        <section class="recent-activity">
+            <div class="section-card">
+                <div class="section-title">
+                    <span>📈 Recent Activity</span>
+                </div>
+
+                <div style="display: grid; gap: 1rem;">
+                    <div style="padding: 1rem; background: var(--primary-alpha-30); border-radius: 8px; border-left: 4px solid var(--supporting-3);">
+                        <div style="color: var(--white); font-weight: 600;">New application received</div>
+                        <div style="color: var(--gray-medium); font-size: 0.9rem;">James Rodriguez applied to E-commerce Platform Development • 2 hours ago</div>
+                    </div>
+
+                    <div style="padding: 1rem; background: var(--primary-alpha-30); border-radius: 8px; border-left: 4px solid var(--accent);">
+                        <div style="color: var(--white); font-weight: 600;">Challenge deadline approaching</div>
+                        <div style="color: var(--gray-medium); font-size: 0.9rem;">Mobile App UI/UX Design ends in 2 days • 4 hours ago</div>
+                    </div>
+
+                    <div style="padding: 1rem; background: var(--primary-alpha-30); border-radius: 8px; border-left: 4px solid var(--secondary);">
+                        <div style="color: var(--white); font-weight: 600;">Submission reviewed</div>
+                        <div style="color: var(--gray-medium); font-size: 0.9rem;">Rated Maria Gonzalez's design submission • 6 hours ago</div>
+                    </div>
+
+                    <div style="padding: 1rem; background: var(--primary-alpha-30); border-radius: 8px; border-left: 4px solid #ffc107;">
+                        <div style="color: var(--white); font-weight: 600;">Interview scheduled</div>
+                        <div style="color: var(--gray-medium); font-size: 0.9rem;">Meeting with Carlos Santos tomorrow at 2:00 PM • 1 day ago</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stats on page load
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const text = stat.textContent;
+                const number = text.match(/\d+/);
+                
+                if (number) {
+                    const finalValue = parseInt(number[0]);
+                    let currentValue = 0;
+                    const increment = Math.ceil(finalValue / 50);
+                    const prefix = text.replace(/\d+/, '');
+                    const suffix = text.replace(/.*\d+/, '');
+                    
+                    const timer = setInterval(() => {
+                        currentValue += increment;
+                        if (currentValue >= finalValue) {
+                            currentValue = finalValue;
+                            clearInterval(timer);
+                        }
+                        stat.textContent = prefix + currentValue + suffix;
+                    }, 30);
+                }
+            });
+
+            // Add hover effects to interactive elements
+            const challengeItems = document.querySelectorAll('.challenge-item');
+            challengeItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+
+            const candidateItems = document.querySelectorAll('.candidate-item');
+            candidateItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.02)';
+                });
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            // Simulate real-time data updates
+            setInterval(() => {
+                // Update applicant numbers occasionally
+                const applicantStats = document.querySelectorAll('.challenge-stat');
+                applicantStats.forEach(stat => {
+                    if (stat.textContent !== '-' && Math.random() < 0.1) {
+                        const current = parseInt(stat.textContent);
+                        if (current && Math.random() < 0.5) {
+                            stat.textContent = current + 1;
+                        }
+                    }
+                });
+            }, 30000); // Every 30 seconds
+
+            // Initialize charts after a brief delay
+            setTimeout(() => {
+                if (window.zamhack) {
+                    zamhack.initializeCharts();
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

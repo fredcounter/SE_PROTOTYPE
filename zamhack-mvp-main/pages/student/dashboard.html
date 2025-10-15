@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .dashboard-header {
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .welcome-section {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, var(--accent-alpha-10) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .welcome-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-text h1 {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-text p {
+            color: var(--gray-medium);
+            margin-bottom: 0;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .stat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-alpha-10), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px var(--accent-alpha-20);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-md);
+            font-size: 1.25rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            margin-top: var(--spacing-xs);
+        }
+
+        .stat-change.positive {
+            color: var(--supporting-3);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .section-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            height: fit-content;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .challenge-item {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+            transition: var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .challenge-item:hover {
+            border-color: var(--accent);
+            background: var(--accent-alpha-10);
+        }
+
+        .challenge-info {
+            flex: 1;
+        }
+
+        .challenge-title {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .challenge-meta {
+            font-size: 0.875rem;
+            color: var(--gray-medium);
+        }
+
+        .challenge-progress {
+            width: 80px;
+            text-align: right;
+        }
+
+        .progress-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent) 0deg, var(--accent) var(--progress, 0deg), var(--primary-alpha-30) var(--progress, 0deg));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--white);
+            margin-left: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--accent-alpha-20);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: var(--spacing-md);
+            font-size: 0.875rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+        }
+
+        .recommended-section {
+            margin-top: var(--spacing-xxl);
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .challenge-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            transition: var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px var(--accent-alpha-20);
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .company-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.875rem;
+        }
+
+        .difficulty-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: var(--radius-xl);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .difficulty-beginner {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--supporting-3);
+            border: 1px solid var(--supporting-3);
+        }
+
+        .difficulty-intermediate {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .difficulty-advanced {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+
+        .challenge-card h3 {
+            color: var(--white);
+            margin-bottom: var(--spacing-sm);
+            font-size: 1.1rem;
+        }
+
+        .challenge-company {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .challenge-description {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .challenge-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .skill-tag {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            color: var(--white);
+        }
+
+        .challenge-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .challenge-meta {
+            font-size: 0.85rem;
+            color: var(--gray-medium);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .welcome-content {
+                flex-direction: column;
+                text-align: center;
+                gap: var(--spacing-lg);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="challenges.html">Browse Challenges</a></li>
+                <li><a href="my-challenges.html">My Challenges</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=James+Rodriguez&background=43B0AF&color=fff" alt="Profile" class="user-avatar">
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">👤 Profile</a>
+                        <a href="my-challenges.html" class="dropdown-item">📋 My Challenges</a>
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Student Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🎯</span>
+                    Browse Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="my-challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📋</span>
+                    My Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="profile.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">👤</span>
+                    Profile
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📊</span>
+                    Analytics
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="#" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">⚙️</span>
+                    Settings
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <div class="welcome-text">
+                    <h1>Welcome back, <span data-user-name>James</span>! 👋</h1>
+                    <p>Ready to take on some exciting challenges today?</p>
+                </div>
+                <div class="quick-actions">
+                    <a href="challenges.html" class="btn btn-primary">Browse Challenges</a>
+                    <a href="my-challenges.html" class="btn btn-secondary">Continue Working</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <span class="stat-number">12</span>
+                <div class="stat-label">Completed Challenges</div>
+                <div class="stat-change positive">+2 this week</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <span class="stat-number">2,450</span>
+                <div class="stat-label">Total Points</div>
+                <div class="stat-change positive">+180 this week</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🥇</div>
+                <span class="stat-number">Advanced</span>
+                <div class="stat-label">Current Rank</div>
+                <div class="stat-change positive">Rank up!</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💼</div>
+                <span class="stat-number">3</span>
+                <div class="stat-label">Active Applications</div>
+                <div class="stat-change">2 pending review</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Active Challenges -->
+            <div class="section-card">
+                <div class="section-title">
+                    <span>🎯 Active Challenges</span>
+                    <a href="my-challenges.html" class="btn btn-sm btn-outline">View All</a>
+                </div>
+
+                <div class="challenge-item" onclick="window.location.href='my-challenges.html'">
+                    <div class="challenge-info">
+                        <div class="challenge-title">E-commerce Platform Development</div>
+                        <div class="challenge-meta">TechConnect Zamboanga • Due in 5 days</div>
+                    </div>
+                    <div class="challenge-progress">
+                        <div class="progress-circle" style="--progress: 216deg;">60%</div>
+                    </div>
+                </div>
+
+                <div class="challenge-item" onclick="window.location.href='my-challenges.html'">
+                    <div class="challenge-info">
+                        <div class="challenge-title">Mobile App UI/UX Design</div>
+                        <div class="challenge-meta">Design Studio Pro • Due in 2 days</div>
+                    </div>
+                    <div class="challenge-progress">
+                        <div class="progress-circle" style="--progress: 288deg;">80%</div>
+                    </div>
+                </div>
+
+                <div class="challenge-item" onclick="window.location.href='challenges.html'">
+                    <div class="challenge-info">
+                        <div class="challenge-title">Data Analytics Dashboard</div>
+                        <div class="challenge-meta">DataViz Solutions • Just started</div>
+                    </div>
+                    <div class="challenge-progress">
+                        <div class="progress-circle" style="--progress: 36deg;">10%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="section-card">
+                <div class="section-title">
+                    <span>📈 Recent Activity</span>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">🎉</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Challenge Completed!</div>
+                        <div class="activity-time">2 hours ago</div>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">👀</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Profile viewed by TechCorp</div>
+                        <div class="activity-time">1 day ago</div>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">📝</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Submitted solution</div>
+                        <div class="activity-time">2 days ago</div>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">🏆</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Ranked #3 in challenge</div>
+                        <div class="activity-time">3 days ago</div>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon">💬</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Received feedback</div>
+                        <div class="activity-time">1 week ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommended Challenges -->
+        <section class="recommended-section">
+            <div class="section-title">
+                <span>✨ Recommended for You</span>
+                <a href="challenges.html" class="btn btn-sm btn-outline">Browse All</a>
+            </div>
+
+            <div class="challenge-grid">
+                <div class="challenge-card" onclick="window.location.href='challenges.html'">
+                    <div class="challenge-header">
+                        <div class="company-logo">TC</div>
+                        <div class="difficulty-badge difficulty-intermediate">Intermediate</div>
+                    </div>
+                    <h3>Full-Stack Web Application</h3>
+                    <div class="challenge-company">TechConnect Zamboanga</div>
+                    <p class="challenge-description">
+                        Build a complete web application with user authentication, database integration, and responsive design.
+                    </p>
+                    <div class="challenge-skills">
+                        <span class="skill-tag">React</span>
+                        <span class="skill-tag">Node.js</span>
+                        <span class="skill-tag">MongoDB</span>
+                    </div>
+                    <div class="challenge-footer">
+                        <div class="challenge-meta">2 weeks • 32 participants</div>
+                        <div class="btn btn-sm btn-primary">Apply Now</div>
+                    </div>
+                </div>
+
+                <div class="challenge-card" onclick="window.location.href='challenges.html'">
+                    <div class="challenge-header">
+                        <div class="company-logo">DS</div>
+                        <div class="difficulty-badge difficulty-beginner">Beginner</div>
+                    </div>
+                    <h3>Landing Page Design</h3>
+                    <div class="challenge-company">Design Studio Pro</div>
+                    <p class="challenge-description">
+                        Create a modern, responsive landing page for a startup company with focus on conversion optimization.
+                    </p>
+                    <div class="challenge-skills">
+                        <span class="skill-tag">HTML</span>
+                        <span class="skill-tag">CSS</span>
+                        <span class="skill-tag">JavaScript</span>
+                    </div>
+                    <div class="challenge-footer">
+                        <div class="challenge-meta">1 week • 45 participants</div>
+                        <div class="btn btn-sm btn-primary">Apply Now</div>
+                    </div>
+                </div>
+
+                <div class="challenge-card" onclick="window.location.href='challenges.html'">
+                    <div class="challenge-header">
+                        <div class="company-logo">DV</div>
+                        <div class="difficulty-badge difficulty-advanced">Advanced</div>
+                    </div>
+                    <h3>Machine Learning Model</h3>
+                    <div class="challenge-company">DataViz Solutions</div>
+                    <p class="challenge-description">
+                        Develop a predictive model for customer behavior analysis using machine learning techniques.
+                    </p>
+                    <div class="challenge-skills">
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">TensorFlow</span>
+                        <span class="skill-tag">Pandas</span>
+                    </div>
+                    <div class="challenge-footer">
+                        <div class="challenge-meta">3 weeks • 18 participants</div>
+                        <div class="btn btn-sm btn-primary">Apply Now</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stats on page load
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const finalValue = stat.textContent;
+                if (!isNaN(finalValue)) {
+                    let currentValue = 0;
+                    const increment = Math.ceil(finalValue / 50);
+                    const timer = setInterval(() => {
+                        currentValue += increment;
+                        if (currentValue >= finalValue) {
+                            currentValue = finalValue;
+                            clearInterval(timer);
+                        }
+                        stat.textContent = currentValue;
+                    }, 30);
+                }
+            });
+
+            // Simulate real-time updates
+            setInterval(() => {
+                const activities = document.querySelectorAll('.activity-time');
+                // Update activity times (simulate real-time)
+                activities.forEach(time => {
+                    const text = time.textContent;
+                    if (text.includes('hours ago')) {
+                        const hours = parseInt(text);
+                        if (hours < 24) {
+                            time.textContent = (hours + 1) + ' hours ago';
+                        }
+                    }
+                });
+            }, 300000); // Update every 5 minutes
+
+            // Add hover effects to challenge items
+            const challengeItems = document.querySelectorAll('.challenge-item');
+            challengeItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

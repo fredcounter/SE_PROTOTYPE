@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: var(--spacing-xl);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .profile-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .profile-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--supporting-3));
+        }
+
+        .profile-avatar-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid var(--accent);
+            transition: var(--transition-normal);
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--accent-alpha-30);
+        }
+
+        .avatar-edit-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 35px;
+            height: 35px;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            color: var(--primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-edit-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+        }
+
+        .profile-name {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+            font-family: var(--font-primary);
+        }
+
+        .profile-title {
+            color: var(--accent);
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .profile-university {
+            color: var(--gray-medium);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .stat-item {
+            background: var(--primary-alpha-30);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--accent-alpha-20);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            justify-content: center;
+        }
+
+        .achievement-badge {
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: linear-gradient(45deg, var(--supporting-2), var(--supporting-3));
+            color: var(--white);
+            border-radius: var(--radius-xl);
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .main-content-area {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .section-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .edit-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: 0.9rem;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .view-section.hidden {
+            display: none;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+        }
+
+        .form-group-full {
+            grid-column: span 2;
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+        }
+
+        .skill-tag {
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: var(--secondary);
+            color: var(--white);
+            border-radius: var(--radius-xl);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .skill-remove {
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            font-weight: bold;
+            padding: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-normal);
+        }
+
+        .skill-remove:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .skills-input {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .portfolio-item {
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            transition: var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .portfolio-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .portfolio-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .portfolio-description {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .portfolio-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+        }
+
+        .tech-tag {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--accent-alpha-20);
+            color: var(--accent);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+        }
+
+        .add-portfolio-btn {
+            border: 2px dashed var(--accent-alpha-30);
+            background: transparent;
+            color: var(--accent);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .add-portfolio-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-alpha-10);
+        }
+
+        .add-icon {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .progress-bar-container {
+            margin-top: var(--spacing-md);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+            font-size: 0.9rem;
+        }
+
+        .progress-label-text {
+            color: var(--white);
+        }
+
+        .progress-percentage {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 1024px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-sidebar {
+                order: 2;
+            }
+
+            .main-content-area {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group-full {
+                grid-column: span 1;
+            }
+
+            .profile-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                justify-content: stretch;
+            }
+
+            .form-actions .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="challenges.html">Browse Challenges</a></li>
+                <li><a href="my-challenges.html">My Challenges</a></li>
+                <li><a href="profile.html" class="active">Profile</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=James+Rodriguez&background=43B0AF&color=fff" alt="Profile" class="user-avatar">
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">👤 Profile</a>
+                        <a href="my-challenges.html" class="dropdown-item">📋 My Challenges</a>
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Student Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🎯</span>
+                    Browse Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="my-challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📋</span>
+                    My Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="profile.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">👤</span>
+                    Profile
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="profile-layout">
+            <!-- Profile Sidebar -->
+            <div class="profile-sidebar">
+                <!-- Profile Card -->
+                <div class="profile-card">
+                    <div class="profile-avatar-container">
+                        <img src="https://ui-avatars.com/api/?name=James+Rodriguez&background=43B0AF&color=fff&size=120" alt="Profile" class="profile-avatar" id="profileAvatar">
+                        <button class="avatar-edit-btn" onclick="changeAvatar()">📷</button>
+                    </div>
+                    
+                    <div class="profile-name" data-user-name>James Rodriguez</div>
+                    <div class="profile-title">4th Year Computer Science</div>
+                    <div class="profile-university">Western Mindanao State University</div>
+                    
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">12</span>
+                            <span class="stat-label">Challenges</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">2,450</span>
+                            <span class="stat-label">Points</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">95%</span>
+                            <span class="stat-label">Success Rate</span>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-badges">
+                        <div class="achievement-badge">🏆 Top Performer</div>
+                        <div class="achievement-badge">⚡ Quick Learner</div>
+                        <div class="achievement-badge">🎯 Problem Solver</div>
+                    </div>
+                </div>
+
+                <!-- Progress Overview -->
+                <div class="section-card">
+                    <div class="section-title">📈 Progress Overview</div>
+                    
+                    <div class="progress-bar-container">
+                        <div class="progress-label">
+                            <span class="progress-label-text">Profile Completeness</span>
+                            <span class="progress-percentage">85%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" data-progress="85"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-label">
+                            <span class="progress-label-text">Skill Development</span>
+                            <span class="progress-percentage">78%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" data-progress="78"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-label">
+                            <span class="progress-label-text">Challenge Activity</span>
+                            <span class="progress-percentage">92%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" data-progress="92"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="main-content-area">
+                <!-- Personal Information -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">👤 Personal Information</div>
+                        <button class="btn btn-outline edit-btn" onclick="toggleEdit('personal')">Edit</button>
+                    </div>
+
+                    <div id="personalView" class="view-section">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <div class="text-white">James Rodriguez</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <div class="text-white">james.rodriguez@student.wmsu.edu.ph</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">University</label>
+                                <div class="text-white">Western Mindanao State University</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Course</label>
+                                <div class="text-white">Bachelor of Science in Computer Science</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Year Level</label>
+                                <div class="text-white">4th Year</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Expected Graduation</label>
+                                <div class="text-white">May 2026</div>
+                            </div>
+                            <div class="form-group-full">
+                                <label class="form-label">Bio</label>
+                                <div class="text-white">Passionate computer science student with a love for web development and problem-solving. Always eager to learn new technologies and take on challenging projects.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="personalForm" class="form-section">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="fullName" class="form-label">Full Name</label>
+                                <input type="text" id="fullName" class="form-input" value="James Rodriguez">
+                            </div>
+                            <div class="form-group">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" id="email" class="form-input" value="james.rodriguez@student.wmsu.edu.ph">
+                            </div>
+                            <div class="form-group">
+                                <label for="university" class="form-label">University</label>
+                                <select id="university" class="form-input form-select">
+                                    <option value="wmsu" selected>Western Mindanao State University</option>
+                                    <option value="adzu">Ateneo de Zamboanga University</option>
+                                    <option value="udz">Universidad de Zamboanga</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="course" class="form-label">Course</label>
+                                <input type="text" id="course" class="form-input" value="Bachelor of Science in Computer Science">
+                            </div>
+                            <div class="form-group">
+                                <label for="yearLevel" class="form-label">Year Level</label>
+                                <select id="yearLevel" class="form-input form-select">
+                                    <option value="1">1st Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="4" selected>4th Year</option>
+                                    <option value="graduate">Graduate</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="graduation" class="form-label">Expected Graduation</label>
+                                <input type="month" id="graduation" class="form-input" value="2026-05">
+                            </div>
+                            <div class="form-group-full">
+                                <label for="bio" class="form-label">Bio</label>
+                                <textarea id="bio" class="form-input form-textarea" rows="3">Passionate computer science student with a love for web development and problem-solving. Always eager to learn new technologies and take on challenging projects.</textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-outline" onclick="cancelEdit('personal')">Cancel</button>
+                            <button class="btn btn-primary" onclick="savePersonalInfo()">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills & Technologies -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">💻 Skills & Technologies</div>
+                        <button class="btn btn-outline edit-btn" onclick="toggleEdit('skills')">Edit</button>
+                    </div>
+
+                    <div id="skillsView" class="view-section">
+                        <div class="skills-container" id="skillsDisplay">
+                            <div class="skill-tag">JavaScript</div>
+                            <div class="skill-tag">React</div>
+                            <div class="skill-tag">Node.js</div>
+                            <div class="skill-tag">Python</div>
+                            <div class="skill-tag">MongoDB</div>
+                            <div class="skill-tag">Git</div>
+                            <div class="skill-tag">HTML/CSS</div>
+                            <div class="skill-tag">SQL</div>
+                        </div>
+                    </div>
+
+                    <div id="skillsForm" class="form-section">
+                        <div class="skills-input">
+                            <input type="text" id="skillInput" class="form-input" placeholder="Add a skill...">
+                            <button type="button" class="btn btn-secondary" onclick="addSkill()">Add</button>
+                        </div>
+                        <div class="skills-container" id="skillsEdit"></div>
+                        <div class="form-actions">
+                            <button class="btn btn-outline" onclick="cancelEdit('skills')">Cancel</button>
+                            <button class="btn btn-primary" onclick="saveSkills()">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Portfolio -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">🎨 Portfolio</div>
+                        <button class="btn btn-primary" onclick="addPortfolioItem()">Add Project</button>
+                    </div>
+
+                    <div class="portfolio-grid">
+                        <div class="portfolio-item">
+                            <div class="portfolio-title">E-commerce Web App</div>
+                            <div class="portfolio-description">A full-stack e-commerce application with user authentication, product catalog, and payment integration.</div>
+                            <div class="portfolio-tech">
+                                <span class="tech-tag">React</span>
+                                <span class="tech-tag">Node.js</span>
+                                <span class="tech-tag">MongoDB</span>
+                                <span class="tech-tag">Stripe</span>
+                            </div>
+                        </div>
+
+                        <div class="portfolio-item">
+                            <div class="portfolio-title">Task Management Dashboard</div>
+                            <div class="portfolio-description">A responsive dashboard for project management with drag-and-drop functionality and real-time updates.</div>
+                            <div class="portfolio-tech">
+                                <span class="tech-tag">Vue.js</span>
+                                <span class="tech-tag">Firebase</span>
+                                <span class="tech-tag">CSS Grid</span>
+                            </div>
+                        </div>
+
+                        <div class="portfolio-item">
+                            <div class="portfolio-title">Mobile Weather App</div>
+                            <div class="portfolio-description">Cross-platform mobile application providing detailed weather forecasts with location-based services.</div>
+                            <div class="portfolio-tech">
+                                <span class="tech-tag">React Native</span>
+                                <span class="tech-tag">API Integration</span>
+                                <span class="tech-tag">GPS</span>
+                            </div>
+                        </div>
+
+                        <div class="add-portfolio-btn" onclick="addPortfolioItem()">
+                            <div class="add-icon">➕</div>
+                            <div>Add New Project</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        let currentSkills = ['JavaScript', 'React', 'Node.js', 'Python', 'MongoDB', 'Git', 'HTML/CSS', 'SQL'];
+
+        function toggleEdit(section) {
+            const viewSection = document.getElementById(section + 'View');
+            const formSection = document.getElementById(section + 'Form');
+            
+            if (formSection.classList.contains('active')) {
+                cancelEdit(section);
+            } else {
+                viewSection.classList.add('hidden');
+                formSection.classList.add('active');
+                
+                if (section === 'skills') {
+                    loadSkillsForEdit();
+                }
+            }
+        }
+
+        function cancelEdit(section) {
+            const viewSection = document.getElementById(section + 'View');
+            const formSection = document.getElementById(section + 'Form');
+            
+            viewSection.classList.remove('hidden');
+            formSection.classList.remove('active');
+        }
+
+        function savePersonalInfo() {
+            // Simulate saving
+            setTimeout(() => {
+                zamhack.showToast('Personal information updated successfully!', 'success');
+                cancelEdit('personal');
+                // In a real app, update the view section with new data
+            }, 500);
+        }
+
+        function loadSkillsForEdit() {
+            const container = document.getElementById('skillsEdit');
+            container.innerHTML = currentSkills.map(skill => 
+                `<div class="skill-tag">
+                    ${skill}
+                    <button type="button" class="skill-remove" onclick="removeSkill('${skill}')">×</button>
+                </div>`
+            ).join('');
+        }
+
+        function addSkill() {
+            const input = document.getElementById('skillInput');
+            const skill = input.value.trim();
+            
+            if (skill && !currentSkills.includes(skill)) {
+                currentSkills.push(skill);
+                loadSkillsForEdit();
+                input.value = '';
+            }
+        }
+
+        function removeSkill(skill) {
+            currentSkills = currentSkills.filter(s => s !== skill);
+            loadSkillsForEdit();
+        }
+
+        function saveSkills() {
+            // Update the display
+            const displayContainer = document.getElementById('skillsDisplay');
+            displayContainer.innerHTML = currentSkills.map(skill => 
+                `<div class="skill-tag">${skill}</div>`
+            ).join('');
+            
+            zamhack.showToast('Skills updated successfully!', 'success');
+            cancelEdit('skills');
+        }
+
+        function changeAvatar() {
+            // Simulate avatar change
+            const avatars = [
+                'https://ui-avatars.com/api/?name=James+Rodriguez&background=43B0AF&color=fff&size=120',
+                'https://ui-avatars.com/api/?name=James+Rodriguez&background=67FFF2&color=2A3056&size=120',
+                'https://ui-avatars.com/api/?name=James+Rodriguez&background=81EC86&color=2A3056&size=120',
+                'https://ui-avatars.com/api/?name=James+Rodriguez&background=448B5C&color=fff&size=120'
+            ];
+            
+            const currentSrc = document.getElementById('profileAvatar').src;
+            const currentIndex = avatars.indexOf(currentSrc);
+            const nextIndex = (currentIndex + 1) % avatars.length;
+            
+            document.getElementById('profileAvatar').src = avatars[nextIndex];
+            zamhack.showToast('Avatar updated!', 'success');
+        }
+
+        function addPortfolioItem() {
+            zamhack.showToast('Portfolio editor coming soon!', 'info');
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Skill input enter key
+            document.getElementById('skillInput')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addSkill();
+                }
+            });
+
+            // Initialize progress bars
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.progress-bar');
+                progressBars.forEach(bar => {
+                    const progress = bar.getAttribute('data-progress');
+                    bar.style.width = progress + '%';
+                });
+            }, 500);
+
+            // Add loading animation
+            const cards = document.querySelectorAll('.section-card, .profile-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+    </script>
+</body>
+</html>

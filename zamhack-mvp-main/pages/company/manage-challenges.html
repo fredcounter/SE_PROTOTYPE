@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Challenges - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            font-family: var(--font-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .stat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .challenges-section {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xxl);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--accent-alpha-20);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+            font-family: var(--font-primary);
+        }
+
+        .filters-bar {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+        }
+
+        .filter-tabs {
+            display: flex;
+            background: var(--primary-alpha-30);
+            border-radius: var(--radius-md);
+            padding: 4px;
+        }
+
+        .filter-tab {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background: none;
+            border: none;
+            color: var(--gray-medium);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            font-size: 0.9rem;
+        }
+
+        .filter-tab.active {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            padding-left: 40px;
+            width: 300px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: var(--spacing-md);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-medium);
+        }
+
+        .challenges-grid {
+            display: grid;
+            gap: var(--spacing-lg);
+        }
+
+        .challenge-card {
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            transition: var(--transition-normal);
+            position: relative;
+        }
+
+        .challenge-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .challenge-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .challenge-meta {
+            display: flex;
+            gap: var(--spacing-md);
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-xl);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--supporting-3);
+            border: 1px solid var(--supporting-3);
+        }
+
+        .status-draft {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .status-paused {
+            background: rgba(108, 117, 125, 0.2);
+            color: #6c757d;
+            border: 1px solid #6c757d;
+        }
+
+        .status-ended {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+
+        .challenge-description {
+            color: var(--gray-medium);
+            margin-bottom: var(--spacing-md);
+            line-height: 1.5;
+        }
+
+        .challenge-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .skill-tag {
+            background: var(--secondary-alpha-30);
+            color: var(--secondary);
+            border: 1px solid var(--secondary-alpha-50);
+            padding: 2px var(--spacing-sm);
+            border-radius: var(--radius-xl);
+            font-size: 0.8rem;
+        }
+
+        .challenge-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            padding: var(--spacing-sm) 0;
+            border-top: 1px solid var(--accent-alpha-20);
+            border-bottom: 1px solid var(--accent-alpha-20);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .challenge-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: flex-end;
+        }
+
+        .btn-icon {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: 0.9rem;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            background: var(--primary-alpha-50);
+            border: 1px solid var(--accent-alpha-30);
+            color: var(--gray-medium);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-sm);
+            min-width: 150px;
+            z-index: 100;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: var(--spacing-sm) var(--spacing-md);
+            color: var(--gray-medium);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: var(--transition-fast);
+            font-size: 0.9rem;
+        }
+
+        .dropdown-item:hover {
+            background: var(--accent-alpha-20);
+            color: var(--accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xxl);
+            color: var(--gray-medium);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 1.25rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--white);
+        }
+
+        .empty-description {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xxl);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--gray-medium);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: flex-end;
+        }
+
+        /* Progress bars */
+        .progress-bar {
+            background: var(--primary-alpha-30);
+            border-radius: var(--radius-xl);
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            border-radius: var(--radius-xl);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .challenge-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="create-challenge.html">Create Challenge</a></li>
+                <li><a href="manage-challenges.html" class="active">Manage Challenges</a></li>
+                <li><a href="talent-discovery.html">Find Talent</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=Maria+Santos&background=67FFF2&color=2A3056" alt="Profile" class="user-avatar">
+                    <span class="user-name">Maria Santos</span>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">🏢 Company Profile</a>
+                        <a href="manage-challenges.html" class="dropdown-item">📋 My Challenges</a>
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Company Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="create-challenge.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">➕</span>
+                    Create Challenge
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="manage-challenges.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">📋</span>
+                    Manage Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="talent-discovery.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🎯</span>
+                    Find Talent
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Manage Challenges</h1>
+                <p style="color: var(--gray-medium); margin-top: var(--spacing-sm);">
+                    Monitor and manage all your hackathon challenges
+                </p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="refreshChallenges()">
+                    🔄 Refresh
+                </button>
+                <a href="create-challenge.html" class="btn btn-primary">
+                    ➕ New Challenge
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalChallenges">0</div>
+                <div class="stat-label">Total Challenges</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeChallenges">0</div>
+                <div class="stat-label">Active Challenges</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalApplicants">0</div>
+                <div class="stat-label">Total Applicants</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="draftChallenges">0</div>
+                <div class="stat-label">Drafts</div>
+            </div>
+        </div>
+
+        <!-- Challenges Section -->
+        <div class="challenges-section">
+            <div class="section-header">
+                <h2 class="section-title">Your Challenges</h2>
+                <div class="filters-bar">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">All</button>
+                        <button class="filter-tab" data-filter="active">Active</button>
+                        <button class="filter-tab" data-filter="draft">Drafts</button>
+                        <button class="filter-tab" data-filter="paused">Paused</button>
+                        <button class="filter-tab" data-filter="ended">Ended</button>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" class="form-input search-input" placeholder="Search challenges..." id="searchInput">
+                        <span class="search-icon">🔍</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="challenges-grid" id="challengesGrid">
+                <!-- Challenge cards will be populated here -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-icon">📋</div>
+                <div class="empty-title">No challenges found</div>
+                <div class="empty-description">
+                    You haven't created any challenges yet. Create your first challenge to get started!
+                </div>
+                <a href="create-challenge.html" class="btn btn-primary">Create Your First Challenge</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Delete Challenge</h3>
+                <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this challenge? This action cannot be undone.</p>
+                <p style="color: var(--gray-medium); font-size: 0.9rem; margin-top: var(--spacing-md);">
+                    Challenge: <strong id="deleteChallengeName"></strong>
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete Challenge</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Change Modal -->
+    <div class="modal" id="statusModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Change Challenge Status</h3>
+                <button class="modal-close" onclick="closeModal('statusModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Select the new status for this challenge:</p>
+                <div style="margin-top: var(--spacing-lg);">
+                    <label class="form-label">
+                        <input type="radio" name="newStatus" value="active" style="margin-right: var(--spacing-sm);">
+                        Active - Challenge is live and accepting participants
+                    </label>
+                    <label class="form-label" style="margin-top: var(--spacing-md);">
+                        <input type="radio" name="newStatus" value="paused" style="margin-right: var(--spacing-sm);">
+                        Paused - Temporarily suspend the challenge
+                    </label>
+                    <label class="form-label" style="margin-top: var(--spacing-md);">
+                        <input type="radio" name="newStatus" value="draft" style="margin-right: var(--spacing-sm);">
+                        Draft - Save as draft (not visible to students)
+                    </label>
+                    <label class="form-label" style="margin-top: var(--spacing-md);">
+                        <input type="radio" name="newStatus" value="ended" style="margin-right: var(--spacing-sm);">
+                        Ended - Close the challenge permanently
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('statusModal')">Cancel</button>
+                <button class="btn btn-primary" id="confirmStatusBtn">Update Status</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script>
+        let challenges = [];
+        let filteredChallenges = [];
+        let currentFilter = 'all';
+        let selectedChallengeId = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChallenges();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Filter tabs
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    setActiveFilter(this.dataset.filter);
+                });
+            });
+
+            // Search input
+            document.getElementById('searchInput').addEventListener('input', function() {
+                filterChallenges();
+            });
+
+            // Modal close on background click
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+
+            // Status change confirmation
+            document.getElementById('confirmStatusBtn').addEventListener('click', confirmStatusChange);
+            
+            // Delete confirmation
+            document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+        }
+
+        function loadChallenges() {
+            // Load challenges from localStorage (created in create-challenge page)
+            const storedChallenges = localStorage.getItem('zamhack_challenges');
+            
+            if (storedChallenges) {
+                challenges = JSON.parse(storedChallenges);
+            } else {
+                // Add some sample challenges for demo
+                challenges = getSampleChallenges();
+                localStorage.setItem('zamhack_challenges', JSON.stringify(challenges));
+            }
+
+            updateStatistics();
+            filterChallenges();
+        }
+
+        function getSampleChallenges() {
+            return [
+                {
+                    id: 1,
+                    title: "E-commerce Analytics Dashboard",
+                    description: "Build a comprehensive analytics dashboard for our e-commerce platform that visualizes sales data, customer behavior, and inventory metrics.",
+                    difficulty: "intermediate",
+                    duration: "3",
+                    skills: ["React", "D3.js", "Node.js", "MongoDB"],
+                    status: "active",
+                    applicants: 23,
+                    maxParticipants: "50",
+                    teamSize: "individual",
+                    createdAt: "2024-09-20T10:00:00Z",
+                    company: "TechConnect Zamboanga"
+                },
+                {
+                    id: 2,
+                    title: "Mobile Customer Service App",
+                    description: "Design and develop a mobile application for customer service management with real-time chat and ticket tracking.",
+                    difficulty: "advanced",
+                    duration: "4",
+                    skills: ["React Native", "Firebase", "UI/UX Design"],
+                    status: "draft",
+                    applicants: 0,
+                    maxParticipants: "30",
+                    teamSize: "2-3",
+                    createdAt: "2024-09-18T14:30:00Z",
+                    company: "TechConnect Zamboanga"
+                },
+                {
+                    id: 3,
+                    title: "Inventory Management System",
+                    description: "Create a web-based inventory management system with barcode scanning and automated reordering features.",
+                    difficulty: "beginner",
+                    duration: "2",
+                    skills: ["JavaScript", "Python", "Database Design"],
+                    status: "ended",
+                    applicants: 45,
+                    maxParticipants: "100",
+                    teamSize: "3-5",
+                    createdAt: "2024-09-10T09:15:00Z",
+                    company: "TechConnect Zamboanga"
+                }
+            ];
+        }
+
+        function updateStatistics() {
+            const total = challenges.length;
+            const active = challenges.filter(c => c.status === 'active').length;
+            const drafts = challenges.filter(c => c.status === 'draft').length;
+            const totalApplicants = challenges.reduce((sum, c) => sum + (c.applicants || 0), 0);
+
+            document.getElementById('totalChallenges').textContent = total;
+            document.getElementById('activeChallenges').textContent = active;
+            document.getElementById('totalApplicants').textContent = totalApplicants;
+            document.getElementById('draftChallenges').textContent = drafts;
+
+            // Animate numbers
+            animateValue('totalChallenges', 0, total, 1000);
+            animateValue('activeChallenges', 0, active, 1200);
+            animateValue('totalApplicants', 0, totalApplicants, 1400);
+            animateValue('draftChallenges', 0, drafts, 1600);
+        }
+
+        function animateValue(elementId, start, end, duration) {
+            const element = document.getElementById(elementId);
+            const range = end - start;
+            const startTime = new Date().getTime();
+            
+            function updateValue() {
+                const now = new Date().getTime();
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(progress * range + start);
+                element.textContent = current;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateValue);
+                }
+            }
+            
+            updateValue();
+        }
+
+        function setActiveFilter(filter) {
+            currentFilter = filter;
+            
+            // Update tab appearance
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+            
+            filterChallenges();
+        }
+
+        function filterChallenges() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            filteredChallenges = challenges.filter(challenge => {
+                // Filter by status
+                const matchesFilter = currentFilter === 'all' || challenge.status === currentFilter;
+                
+                // Filter by search term
+                const matchesSearch = searchTerm === '' || 
+                    challenge.title.toLowerCase().includes(searchTerm) ||
+                    challenge.description.toLowerCase().includes(searchTerm) ||
+                    challenge.skills.some(skill => skill.toLowerCase().includes(searchTerm));
+                
+                return matchesFilter && matchesSearch;
+            });
+            
+            renderChallenges();
+        }
+
+        function renderChallenges() {
+            const grid = document.getElementById('challengesGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (filteredChallenges.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            grid.style.display = 'block';
+            emptyState.style.display = 'none';
+            
+            grid.innerHTML = filteredChallenges.map(challenge => createChallengeCard(challenge)).join('');
+            
+            // Setup dropdown handlers
+            setupDropdownHandlers();
+        }
+
+        function createChallengeCard(challenge) {
+            const createdDate = new Date(challenge.createdAt).toLocaleDateString();
+            const daysRemaining = calculateDaysRemaining(challenge);
+            const progressPercentage = calculateProgress(challenge);
+            
+            return `
+                <div class="challenge-card" data-id="${challenge.id}">
+                    <div class="challenge-header">
+                        <div>
+                            <h3 class="challenge-title">${challenge.title}</h3>
+                            <div class="challenge-meta">
+                                <span>📅 Created ${createdDate}</span>
+                                <span>⏱️ ${challenge.duration} week${challenge.duration !== '1' ? 's' : ''}</span>
+                                <span>👥 ${challenge.teamSize}</span>
+                            </div>
+                        </div>
+                        <span class="status-badge status-${challenge.status}">${challenge.status}</span>
+                    </div>
+                    
+                    <p class="challenge-description">${challenge.description}</p>
+                    
+                    <div class="challenge-skills">
+                        ${challenge.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                    </div>
+                    
+                    <div class="challenge-stats">
+                        <div class="stat-item">
+                            <span>👥</span>
+                            <span>${challenge.applicants}/${challenge.maxParticipants} participants</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>📊</span>
+                            <span>Difficulty: ${challenge.difficulty}</span>
+                        </div>
+                        ${daysRemaining > 0 ? `
+                        <div class="stat-item">
+                            <span>⏰</span>
+                            <span>${daysRemaining} days left</span>
+                        </div>` : ''}
+                    </div>
+                    
+                    ${challenge.status === 'active' ? `
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xs);">
+                            <span style="color: var(--gray-medium); font-size: 0.9rem;">Participation Progress</span>
+                            <span style="color: var(--accent); font-size: 0.9rem);">${progressPercentage}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progressPercentage}%"></div>
+                        </div>
+                    </div>` : ''}
+                    
+                    <div class="challenge-actions">
+                        <a href="challenge-details.html?id=${challenge.id}" class="btn btn-outline btn-icon">
+                            👁️ View
+                        </a>
+                        <button class="btn btn-secondary btn-icon" onclick="editChallenge(${challenge.id})">
+                            ✏️ Edit
+                        </button>
+                        <div class="dropdown">
+                            <button class="dropdown-toggle" onclick="toggleDropdown(${challenge.id})">
+                                ⋯ More
+                            </button>
+                            <div class="dropdown-menu" id="dropdown-${challenge.id}">
+                                ${challenge.status === 'draft' ? 
+                                    '<a href="#" class="dropdown-item" onclick="publishChallenge(' + challenge.id + ')">📢 Publish</a>' : 
+                                    '<a href="#" class="dropdown-item" onclick="openStatusModal(' + challenge.id + ')">🔄 Change Status</a>'
+                                }
+                                <a href="#" class="dropdown-item" onclick="duplicateChallenge(${challenge.id})">📋 Duplicate</a>
+                                <a href="#" class="dropdown-item" onclick="exportChallenge(${challenge.id})">💾 Export</a>
+                                <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                                <a href="#" class="dropdown-item" onclick="openDeleteModal(${challenge.id})" style="color: #dc3545;">🗑️ Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function calculateDaysRemaining(challenge) {
+            if (challenge.status !== 'active') return 0;
+            
+            const created = new Date(challenge.createdAt);
+            const duration = parseInt(challenge.duration) * 7; // weeks to days
+            const endDate = new Date(created.getTime() + duration * 24 * 60 * 60 * 1000);
+            const today = new Date();
+            const remaining = Math.ceil((endDate - today) / (24 * 60 * 60 * 1000));
+            
+            return Math.max(0, remaining);
+        }
+
+        function calculateProgress(challenge) {
+            if (!challenge.maxParticipants || challenge.applicants === 0) return 0;
+            return Math.min(100, Math.round((challenge.applicants / parseInt(challenge.maxParticipants)) * 100));
+        }
+
+        function setupDropdownHandlers() {
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.dropdown')) {
+                    document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                        menu.classList.remove('show');
+                    });
+                }
+            });
+        }
+
+        function toggleDropdown(challengeId) {
+            const dropdown = document.getElementById(`dropdown-${challengeId}`);
+            const isOpen = dropdown.classList.contains('show');
+            
+            // Close all dropdowns first
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+            
+            // Toggle current dropdown
+            if (!isOpen) {
+                dropdown.classList.add('show');
+            }
+        }
+
+        function refreshChallenges() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '🔄 Refreshing...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                loadChallenges();
+                btn.textContent = originalText;
+                btn.disabled = false;
+                showToast('Challenges refreshed successfully!', 'success');
+            }, 1000);
+        }
+
+        function editChallenge(challengeId) {
+            // In a real app, this would navigate to edit page with challenge data
+            window.location.href = `create-challenge.html?edit=${challengeId}`;
+        }
+
+        function publishChallenge(challengeId) {
+            const challengeIndex = challenges.findIndex(c => c.id === challengeId);
+            if (challengeIndex !== -1) {
+                challenges[challengeIndex].status = 'active';
+                challenges[challengeIndex].publishedAt = new Date().toISOString();
+                
+                localStorage.setItem('zamhack_challenges', JSON.stringify(challenges));
+                loadChallenges();
+                
+                showToast('Challenge published successfully!', 'success');
+            }
+        }
+
+        function duplicateChallenge(challengeId) {
+            const originalChallenge = challenges.find(c => c.id === challengeId);
+            if (originalChallenge) {
+                const duplicatedChallenge = {
+                    ...originalChallenge,
+                    id: Date.now(),
+                    title: originalChallenge.title + ' (Copy)',
+                    status: 'draft',
+                    applicants: 0,
+                    createdAt: new Date().toISOString()
+                };
+                
+                challenges.push(duplicatedChallenge);
+                localStorage.setItem('zamhack_challenges', JSON.stringify(challenges));
+                loadChallenges();
+                
+                showToast('Challenge duplicated successfully!', 'success');
+            }
+        }
+
+        function exportChallenge(challengeId) {
+            const challenge = challenges.find(c => c.id === challengeId);
+            if (challenge) {
+                const dataStr = JSON.stringify(challenge, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(dataBlob);
+                link.download = `challenge-${challenge.title.replace(/\s+/g, '-').toLowerCase()}.json`;
+                link.click();
+                
+                showToast('Challenge exported successfully!', 'success');
+            }
+        }
+
+        function openStatusModal(challengeId) {
+            selectedChallengeId = challengeId;
+            const challenge = challenges.find(c => c.id === challengeId);
+            
+            if (challenge) {
+                // Pre-select current status
+                const currentStatusRadio = document.querySelector(`input[name="newStatus"][value="${challenge.status}"]`);
+                if (currentStatusRadio) {
+                    currentStatusRadio.checked = true;
+                }
+                
+                showModal('statusModal');
+            }
+        }
+
+        function confirmStatusChange() {
+            const selectedStatus = document.querySelector('input[name="newStatus"]:checked');
+            
+            if (!selectedStatus || !selectedChallengeId) {
+                showToast('Please select a status', 'error');
+                return;
+            }
+            
+            const challengeIndex = challenges.findIndex(c => c.id === selectedChallengeId);
+            if (challengeIndex !== -1) {
+                const oldStatus = challenges[challengeIndex].status;
+                challenges[challengeIndex].status = selectedStatus.value;
+                
+                if (selectedStatus.value === 'active' && oldStatus !== 'active') {
+                    challenges[challengeIndex].publishedAt = new Date().toISOString();
+                }
+                
+                localStorage.setItem('zamhack_challenges', JSON.stringify(challenges));
+                loadChallenges();
+                closeModal('statusModal');
+                
+                showToast(`Challenge status updated to ${selectedStatus.value}!`, 'success');
+            }
+        }
+
+        function openDeleteModal(challengeId) {
+            selectedChallengeId = challengeId;
+            const challenge = challenges.find(c => c.id === challengeId);
+            
+            if (challenge) {
+                document.getElementById('deleteChallengeName').textContent = challenge.title;
+                showModal('deleteModal');
+            }
+        }
+
+        function confirmDelete() {
+            if (!selectedChallengeId) return;
+            
+            const challengeIndex = challenges.findIndex(c => c.id === selectedChallengeId);
+            if (challengeIndex !== -1) {
+                const challengeName = challenges[challengeIndex].title;
+                challenges.splice(challengeIndex, 1);
+                
+                localStorage.setItem('zamhack_challenges', JSON.stringify(challenges));
+                loadChallenges();
+                closeModal('deleteModal');
+                
+                showToast(`Challenge "${challengeName}" deleted successfully!`, 'success');
+            }
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+            selectedChallengeId = null;
+            
+            // Clear form inputs
+            if (modalId === 'statusModal') {
+                document.querySelectorAll('input[name="newStatus"]').forEach(radio => {
+                    radio.checked = false;
+                });
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--supporting-2)' : type === 'error' ? '#dc3545' : 'var(--accent)'};
+                color: var(--white);
+                padding: var(--spacing-md) var(--spacing-lg);
+                border-radius: var(--radius-md);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                z-index: 1000;
+                animation: slideInRight 0.3s ease-out;
+                max-width: 400px;
+            `;
+            
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease-in';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Add CSS animations for toast
+        const toastStyles = document.createElement('style');
+        toastStyles.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); }
+                to { transform: translateX(0); }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); }
+                to { transform: translateX(100%); }
+            }
+        `;
+        document.head.appendChild(toastStyles);
+
+        // Export functions for global access
+        window.refreshChallenges = refreshChallenges;
+        window.editChallenge = editChallenge;
+        window.publishChallenge = publishChallenge;
+        window.duplicateChallenge = duplicateChallenge;
+        window.exportChallenge = exportChallenge;
+        window.toggleDropdown = toggleDropdown;
+        window.openStatusModal = openStatusModal;
+        window.openDeleteModal = openDeleteModal;
+        window.closeModal = closeModal;
+    </script>
+</body>
+</html>

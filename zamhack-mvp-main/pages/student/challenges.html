@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Challenges - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .page-header {
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-sm);
+            font-family: var(--font-primary);
+        }
+
+        .page-subtitle {
+            color: var(--gray-medium);
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .filter-section {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .filter-title {
+            font-size: 1.25rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .clear-filters {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .clear-filters:hover {
+            color: var(--accent);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: var(--spacing-lg);
+            align-items: end;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 45px;
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-xl);
+            color: var(--white);
+            font-size: 1rem;
+            transition: var(--transition-normal);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-alpha-20);
+            background: var(--primary-alpha-80);
+        }
+
+        .search-input::placeholder {
+            color: var(--gray-medium);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-medium);
+            font-size: 1.1rem;
+        }
+
+        .filter-select {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-sm);
+            color: var(--white);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2367FFF2' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 12px;
+            padding-right: 40px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-alpha-20);
+        }
+
+        .filter-select option {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .results-count {
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .results-count .count {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .sort-container {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .sort-label {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .challenge-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            height: fit-content;
+        }
+
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-alpha-10), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .challenge-card:hover::before {
+            left: 100%;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 40px var(--accent-alpha-20);
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .company-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .company-logo {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .company-details {
+            flex: 1;
+        }
+
+        .company-name {
+            color: var(--accent);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .challenge-title {
+            color: var(--white);
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: var(--spacing-sm) 0;
+            line-height: 1.3;
+        }
+
+        .difficulty-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: var(--radius-xl);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .difficulty-beginner {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--supporting-3);
+            border: 1px solid var(--supporting-3);
+        }
+
+        .difficulty-intermediate {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .difficulty-advanced {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+
+        .challenge-description {
+            color: var(--gray-medium);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: var(--spacing-md);
+            display: -webkit-box;
+            /**-webkit-line-clamp: 3;**/
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .challenge-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .skill-tag {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            color: var(--white);
+            transition: var(--transition-normal);
+        }
+
+        .challenge-card:hover .skill-tag {
+            border-color: var(--accent-alpha-30);
+        }
+
+        .challenge-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .challenge-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--accent-alpha-20);
+        }
+
+        .participants-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .participants-avatars {
+            display: flex;
+            margin-right: var(--spacing-xs);
+        }
+
+        .participant-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            margin-left: -8px;
+        }
+
+        .participant-avatar:first-child {
+            margin-left: 0;
+        }
+
+        .apply-btn {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .bookmarked {
+            color: var(--accent);
+        }
+
+        .bookmark-btn {
+            background: none;
+            border: none;
+            color: var(--gray-medium);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: var(--spacing-xs);
+            border-radius: 50%;
+            transition: var(--transition-normal);
+        }
+
+        .bookmark-btn:hover,
+        .bookmark-btn.bookmarked {
+            color: var(--accent);
+            background: var(--accent-alpha-20);
+        }
+
+        .load-more {
+            text-align: center;
+            margin: var(--spacing-xxl) 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xxl);
+            color: var(--gray-medium);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            color: var(--white);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .featured-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            color: var(--primary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 1024px) {
+            .filters-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: var(--spacing-md);
+            }
+
+            .search-container {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-sm);
+            }
+
+            .search-container {
+                grid-column: span 1;
+            }
+
+            .challenges-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-header {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                align-items: flex-start;
+            }
+
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="challenges.html" class="active">Browse Challenges</a></li>
+                <li><a href="my-challenges.html">My Challenges</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=James+Rodriguez&background=43B0AF&color=fff" alt="Profile" class="user-avatar">
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">👤 Profile</a>
+                        <a href="my-challenges.html" class="dropdown-item">📋 My Challenges</a>
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Student Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="challenges.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">🎯</span>
+                    Browse Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="my-challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📋</span>
+                    My Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="profile.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">👤</span>
+                    Profile
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Discover Challenges</h1>
+            <p class="page-subtitle">Find exciting opportunities that match your skills and interests</p>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-header">
+                <div class="filter-title">🔍 Find Your Perfect Challenge</div>
+                <div class="clear-filters" onclick="clearAllFilters()">Clear all filters</div>
+            </div>
+            <div class="filters-grid">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search challenges, companies, or technologies...">
+                </div>
+                
+                <div>
+                    <label for="difficultyFilter" class="form-label">Difficulty</label>
+                    <select id="difficultyFilter" class="filter-select">
+                        <option value="">All Levels</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="durationFilter" class="form-label">Duration</label>
+                    <select id="durationFilter" class="filter-select">
+                        <option value="">Any Duration</option>
+                        <option value="1">1 Week</option>
+                        <option value="2">2 Weeks</option>
+                        <option value="3">3+ Weeks</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="categoryFilter" class="form-label">Category</label>
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">All Categories</option>
+                        <option value="web">Web Development</option>
+                        <option value="mobile">Mobile Apps</option>
+                        <option value="design">UI/UX Design</option>
+                        <option value="data">Data Science</option>
+                        <option value="ai">AI/ML</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="statusFilter" class="form-label">Status</label>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="">All Challenges</option>
+                        <option value="open">Open for Applications</option>
+                        <option value="closing">Closing Soon</option>
+                        <option value="new">Newly Posted</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Header -->
+        <div class="results-header">
+            <div class="results-count">
+                Showing <span class="count" id="resultsCount">24</span> challenges
+            </div>
+            <div class="sort-container">
+                <span class="sort-label">Sort by:</span>
+                <select class="filter-select" id="sortBy">
+                    <option value="newest">Newest First</option>
+                    <option value="deadline">Deadline</option>
+                    <option value="difficulty">Difficulty</option>
+                    <option value="participants">Most Popular</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Challenges Grid -->
+        <div class="challenges-grid" id="challengesGrid" data-search-target>
+            <!-- Challenge cards will be dynamically generated -->
+        </div>
+
+        <!-- Load More -->
+        <div class="load-more">
+            <button class="btn btn-outline" onclick="loadMoreChallenges()">Load More Challenges</button>
+        </div>
+    </main>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        // Mock challenges data
+        const mockChallenges = [
+            {
+                id: 1,
+                title: "E-commerce Platform Development",
+                company: "TechConnect Zamboanga",
+                logo: "TC",
+                difficulty: "intermediate",
+                description: "Build a complete e-commerce platform with user authentication, product catalog, shopping cart, and payment integration using modern web technologies.",
+                skills: ["React", "Node.js", "MongoDB", "Stripe API"],
+                duration: "2 weeks",
+                participants: 45,
+                deadline: "5 days left",
+                category: "web",
+                status: "open",
+                featured: true,
+                bookmarked: false
+            },
+            {
+                id: 2,
+                title: "Mobile Banking App UI/UX",
+                company: "BDO Unibank Zamboanga",
+                logo: "BDO",
+                difficulty: "beginner",
+                description: "Design an intuitive and secure mobile banking application interface focusing on user experience and accessibility.",
+                skills: ["Figma", "UI Design", "Prototyping", "User Research"],
+                duration: "1 week",
+                participants: 32,
+                deadline: "2 days left",
+                category: "design",
+                status: "closing",
+                featured: false,
+                bookmarked: true
+            },
+            {
+                id: 3,
+                title: "Data Analytics Dashboard",
+                company: "DataViz Solutions",
+                logo: "DV",
+                difficulty: "advanced",
+                description: "Create an interactive dashboard for business intelligence with real-time data visualization, filtering, and export capabilities.",
+                skills: ["Python", "D3.js", "Pandas", "SQL"],
+                duration: "3 weeks",
+                participants: 28,
+                deadline: "1 week left",
+                category: "data",
+                status: "open",
+                featured: false,
+                bookmarked: false
+            },
+            {
+                id: 4,
+                title: "IoT Smart Home System",
+                company: "Smart Solutions Inc",
+                logo: "SS",
+                difficulty: "advanced",
+                description: "Develop a comprehensive IoT system for smart homes including sensor integration, mobile app control, and cloud-based monitoring.",
+                skills: ["Arduino", "React Native", "AWS IoT", "MQTT"],
+                duration: "3 weeks",
+                participants: 18,
+                deadline: "3 days left",
+                category: "mobile",
+                status: "closing",
+                featured: true,
+                bookmarked: false
+            },
+            {
+                id: 5,
+                title: "AI Chatbot for Customer Service",
+                company: "Ayala Land Premier",
+                logo: "AL",
+                difficulty: "intermediate",
+                description: "Build an intelligent chatbot that can handle customer inquiries, book appointments, and provide real estate information.",
+                skills: ["Python", "NLP", "TensorFlow", "Flask"],
+                duration: "2 weeks",
+                participants: 41,
+                deadline: "Just posted",
+                category: "ai",
+                status: "new",
+                featured: false,
+                bookmarked: false
+            },
+            {
+                id: 6,
+                title: "Restaurant Ordering System",
+                company: "Food Hub Zamboanga",
+                logo: "FH",
+                difficulty: "beginner",
+                description: "Create a user-friendly web application for restaurant online ordering with menu management and order tracking.",
+                skills: ["HTML", "CSS", "JavaScript", "PHP"],
+                duration: "1 week",
+                participants: 67,
+                deadline: "4 days left",
+                category: "web",
+                status: "open",
+                featured: false,
+                bookmarked: false
+            }
+        ];
+
+        let filteredChallenges = [...mockChallenges];
+        let displayedChallenges = 6;
+
+        function renderChallenges(challenges = filteredChallenges.slice(0, displayedChallenges)) {
+            const grid = document.getElementById('challengesGrid');
+            
+            if (challenges.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔍</div>
+                        <div class="empty-title">No challenges found</div>
+                        <p>Try adjusting your filters to see more results</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = challenges.map(challenge => `
+                <div class="challenge-card" data-searchable onclick="viewChallenge(${challenge.id})">
+                    ${challenge.featured ? '<div class="featured-badge">Featured</div>' : ''}
+                    
+                    <div class="challenge-header">
+                        <div class="company-info">
+                            <div class="company-logo">${challenge.logo}</div>
+                            <div class="company-details">
+                                <div class="company-name">${challenge.company}</div>
+                            </div>
+                        </div>
+                        <button class="bookmark-btn ${challenge.bookmarked ? 'bookmarked' : ''}" onclick="event.stopPropagation(); toggleBookmark(${challenge.id})">
+                            ${challenge.bookmarked ? '❤️' : '🤍'}
+                        </button>
+                    </div>
+
+                    <div class="difficulty-badge difficulty-${challenge.difficulty}">
+                        ${challenge.difficulty}
+                    </div>
+
+                    <h3 class="challenge-title">${challenge.title}</h3>
+
+                    <p class="challenge-description">${challenge.description}</p>
+
+                    <div class="challenge-skills">
+                        ${challenge.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                    </div>
+
+                    <div class="challenge-meta">
+                        <div class="meta-item">
+                            <span>⏱️</span>
+                            <span>${challenge.duration}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>📅</span>
+                            <span>${challenge.deadline}</span>
+                        </div>
+                    </div>
+
+                    <div class="challenge-footer">
+                        <div class="participants-info">
+                            <div class="participants-avatars">
+                                <img src="https://ui-avatars.com/api/?name=User+1&background=43B0AF&color=fff&size=24" class="participant-avatar">
+                                <img src="https://ui-avatars.com/api/?name=User+2&background=67FFF2&color=2A3056&size=24" class="participant-avatar">
+                                <img src="https://ui-avatars.com/api/?name=User+3&background=81EC86&color=2A3056&size=24" class="participant-avatar">
+                            </div>
+                            <span>${challenge.participants} participants</span>
+                        </div>
+                        <button class="btn btn-primary btn-sm apply-btn" onclick="event.stopPropagation(); applyToChallenge(${challenge.id})">
+                            Apply Now
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('resultsCount').textContent = filteredChallenges.length;
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const difficulty = document.getElementById('difficultyFilter').value;
+            const duration = document.getElementById('durationFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const status = document.getElementById('statusFilter').value;
+
+            filteredChallenges = mockChallenges.filter(challenge => {
+                const matchesSearch = !search || 
+                    challenge.title.toLowerCase().includes(search) ||
+                    challenge.company.toLowerCase().includes(search) ||
+                    challenge.skills.some(skill => skill.toLowerCase().includes(search));
+                
+                const matchesDifficulty = !difficulty || challenge.difficulty === difficulty;
+                const matchesDuration = !duration || challenge.duration.includes(duration);
+                const matchesCategory = !category || challenge.category === category;
+                const matchesStatus = !status || challenge.status === status;
+
+                return matchesSearch && matchesDifficulty && matchesDuration && matchesCategory && matchesStatus;
+            });
+
+            displayedChallenges = Math.min(6, filteredChallenges.length);
+            renderChallenges();
+        }
+
+        function clearAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('difficultyFilter').value = '';
+            document.getElementById('durationFilter').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            applyFilters();
+        }
+
+        function loadMoreChallenges() {
+            displayedChallenges = Math.min(displayedChallenges + 6, filteredChallenges.length);
+            renderChallenges();
+            
+            if (displayedChallenges >= filteredChallenges.length) {
+                document.querySelector('.load-more').style.display = 'none';
+            }
+        }
+
+        function toggleBookmark(challengeId) {
+            const challenge = mockChallenges.find(c => c.id === challengeId);
+            if (challenge) {
+                challenge.bookmarked = !challenge.bookmarked;
+                applyFilters(); // Re-render to update bookmark status
+                zamhack.showToast(
+                    challenge.bookmarked ? 'Challenge bookmarked!' : 'Bookmark removed',
+                    challenge.bookmarked ? 'success' : 'info'
+                );
+            }
+        }
+
+        function applyToChallenge(challengeId) {
+            const challenge = mockChallenges.find(c => c.id === challengeId);
+            if (challenge) {
+                zamhack.showToast(`Applied to "${challenge.title}"!`, 'success');
+                // In a real app, this would make an API call
+            }
+        }
+
+        function viewChallenge(challengeId) {
+            // In a real app, this would navigate to challenge detail page
+            zamhack.showToast('Challenge details coming soon!', 'info');
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            renderChallenges();
+
+            // Add event listeners for filters
+            const filterElements = ['searchInput', 'difficultyFilter', 'durationFilter', 'categoryFilter', 'statusFilter'];
+            filterElements.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', applyFilters);
+                    element.addEventListener('change', applyFilters);
+                }
+            });
+
+            // Sort functionality
+            document.getElementById('sortBy').addEventListener('change', function() {
+                const sortBy = this.value;
+                
+                filteredChallenges.sort((a, b) => {
+                    switch (sortBy) {
+                        case 'newest':
+                            return b.id - a.id; // Assuming higher ID = newer
+                        case 'deadline':
+                            // Sort by deadline (this is simplified)
+                            const deadlineOrder = { 'Just posted': 0, '2 days left': 1, '3 days left': 2, '4 days left': 3, '5 days left': 4, '1 week left': 5 };
+                            return (deadlineOrder[a.deadline] || 999) - (deadlineOrder[b.deadline] || 999);
+                        case 'difficulty':
+                            const difficultyOrder = { 'beginner': 0, 'intermediate': 1, 'advanced': 2 };
+                            return difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty];
+                        case 'participants':
+                            return b.participants - a.participants;
+                        default:
+                            return 0;
+                    }
+                });
+                
+                displayedChallenges = Math.min(6, filteredChallenges.length);
+                renderChallenges();
+            });
+
+            // Add loading animation for challenge cards
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.challenge-card');
+                cards.forEach((card, index) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.transition = 'all 0.5s ease-out';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, index * 100);
+                });
+            }, 100);
+        });
+
+        // Debounced search for better performance
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                applyFilters();
+            }, 300);
+        });
+    </script>
+</body>
+</html>

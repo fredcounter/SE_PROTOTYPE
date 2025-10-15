@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+
+    <!-- Font Awesome for icons (only change: emojis replaced with these icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ---- Only overriding color variables so the page matches the login gradient/tones ---- */
+    body {
+      font-family: var(--font-primary);
+      background: linear-gradient(135deg, #003E54 0%, #3770FF 100%);
+      color: var(--white);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+        /* Keep the rest of your CSS exactly as before — copied verbatim from your original
+           file so no functionality changes occur. */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xl);
+            background:
+                radial-gradient(circle at 80% 20%, rgba(103, 255, 242, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, rgba(67, 176, 175, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, var(--primary-darker) 100%);
+        }
+
+        .auth-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xxl);
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--supporting-2), var(--accent), var(--supporting-3));
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .auth-logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00E0FF;
+            text-shadow: var(--shadow-glow);
+            font-family: var(--font-primary);
+            margin-bottom: var(--spacing-md);
+            display: block;
+        }
+
+        .auth-title {
+            font-size: 1.75rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--white);
+        }
+
+        .auth-subtitle {
+            color: var(--gray-medium);
+            font-size: 1rem;
+        }
+
+        .role-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .role-card {
+            background: var(--primary-alpha-30);
+            border: 2px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-alpha-10), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .role-card:hover::before {
+            left: 100%;
+        }
+
+        .role-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .role-card.selected {
+            border-color: var(--accent);
+            background: var(--accent-alpha-20);
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+            display: block;
+            color: #00E0FF;
+        }
+
+        .role-title {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .role-description {
+            font-size: 0.875rem;
+            color: var(--gray-medium);
+            line-height: 1.4;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-input {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: var(--spacing-md);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-medium);
+            z-index: 1;
+        }
+
+        .form-input input,
+        .form-input select {
+            padding-left: 40px;
+        }
+
+        .password-strength {
+            margin-top: var(--spacing-sm);
+            display: none;
+        }
+
+        .password-strength.show {
+            display: block;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: var(--primary-alpha-30);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-weak { background: #dc3545; width: 25%; }
+        .strength-fair { background: #ffc107; width: 50%; }
+        .strength-good { background: #28a745; width: 75%; }
+        .strength-strong { background: var(--supporting-2); width: 100%; }
+
+        .strength-text {
+            font-size: 0.75rem;
+            color: var(--gray-medium);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-sm);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-top: 2px;
+            accent-color: var(--accent);
+        }
+
+        .checkbox-group label {
+            font-size: 0.875rem;
+            line-height: 1.4;
+            color: var(--gray-medium);
+        }
+
+        .checkbox-group label a {
+            color: var(--accent);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: var(--spacing-md);
+            font-size: 1.1rem;
+            margin-top: var(--spacing-lg);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: var(--spacing-xl);
+            color: var(--gray-medium);
+        }
+
+        .auth-footer a {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .back-home {
+            position: absolute;
+            top: var(--spacing-lg);
+            left: var(--spacing-lg);
+            color: var(--white);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            transition: var(--transition-normal);
+        }
+
+        .back-home:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .role-selection {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: var(--spacing-md);
+            }
+
+            .auth-card {
+                padding: var(--spacing-xl);
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="../../index.html" class="back-home">
+        <span>←</span>
+        Back to Home
+    </a>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">ZamHack</div>
+                <h1 class="auth-title">Create Your Account</h1>
+                <p class="auth-subtitle">Join the future of talent acquisition and skill development</p>
+            </div>
+
+            <!-- Role Selection -->
+            <div class="role-selection">
+                <div class="role-card" data-role="student">
+                    <!-- emoji replaced with Font Awesome (only change) -->
+                    <span class="role-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
+                    <div class="role-title">I'm a Student</div>
+                    <div class="role-description">Looking to showcase my skills and find opportunities</div>
+                </div>
+                <div class="role-card" data-role="company">
+                    <span class="role-icon"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
+                    <div class="role-title">I'm a Company</div>
+                    <div class="role-description">Seeking talented developers and designers</div>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <form id="registerForm" class="auth-form">
+                <input type="hidden" id="selectedRole" name="role" value="">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName" class="form-label">First Name</label>
+                        <div class="form-input">
+                            <!-- emoji replaced with Font Awesome (only change) -->
+                            <span class="input-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                            <input 
+                                type="text" 
+                                id="firstName" 
+                                name="firstName" 
+                                class="form-input" 
+                                placeholder="Enter first name"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName" class="form-label">Last Name</label>
+                        <div class="form-input">
+                            <span class="input-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                            <input 
+                                type="text" 
+                                id="lastName" 
+                                name="lastName" 
+                                class="form-input" 
+                                placeholder="Enter last name"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <div class="form-input">
+                        <span class="input-icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            class="form-input" 
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Student-specific fields -->
+                <div id="studentFields" class="role-specific-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="university" class="form-label">University/School</label>
+                        <div class="form-input">
+                            <span class="input-icon"><i class="fa-solid fa-school" aria-hidden="true"></i></span>
+                            <select id="university" name="university" class="form-input form-select">
+                                <option value="">Select your institution</option>
+                                <option value="wmsu">Western Mindanao State University</option>
+                                <option value="adzu">Ateneo de Zamboanga University</option>
+                                <option value="udz">Universidad de Zamboanga</option>
+                                <option value="ama">AMA Computer College Zamboanga</option>
+                                <option value="jrmsu">Jose Rizal Memorial State University</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="course" class="form-label">Course/Program</label>
+                            <div class="form-input">
+                                <span class="input-icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+                                <input 
+                                    type="text" 
+                                    id="course" 
+                                    name="course" 
+                                    class="form-input" 
+                                    placeholder="e.g., Computer Science"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="year" class="form-label">Year Level</label>
+                            <div class="form-input">
+                                <span class="input-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
+                                <select id="year" name="year" class="form-input form-select">
+                                    <option value="">Select year</option>
+                                    <option value="1">1st Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="4">4th Year</option>
+                                    <option value="graduate">Graduate</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Company-specific fields -->
+                <div id="companyFields" class="role-specific-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="companyName" class="form-label">Company Name</label>
+                        <div class="form-input">
+                            <span class="input-icon"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
+                            <input 
+                                type="text" 
+                                id="companyName" 
+                                name="companyName" 
+                                class="form-input" 
+                                placeholder="Enter company name"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="position" class="form-label">Your Position</label>
+                            <div class="form-input">
+                                <span class="input-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>
+                                <input 
+                                    type="text" 
+                                    id="position" 
+                                    name="position" 
+                                    class="form-input" 
+                                    placeholder="e.g., HR Manager"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="industry" class="form-label">Industry</label>
+                            <div class="form-input">
+                                <span class="input-icon"><i class="fa-solid fa-industry" aria-hidden="true"></i></span>
+                                <select id="industry" name="industry" class="form-input form-select">
+                                    <option value="">Select industry</option>
+                                    <option value="software">Software Development</option>
+                                    <option value="finance">Financial Services</option>
+                                    <option value="healthcare">Healthcare</option>
+                                    <option value="education">Education</option>
+                                    <option value="retail">Retail</option>
+                                    <option value="manufacturing">Manufacturing</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="form-input">
+                        <span class="input-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-input" 
+                            placeholder="Create a strong password"
+                            required
+                        >
+                    </div>
+                    <div id="passwordStrength" class="password-strength">
+                        <div class="strength-bar">
+                            <div id="strengthFill" class="strength-fill"></div>
+                        </div>
+                        <div id="strengthText" class="strength-text"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <div class="form-input">
+                        <span class="input-icon"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>
+                        <input 
+                            type="password" 
+                            id="confirmPassword" 
+                            name="confirmPassword" 
+                            class="form-input" 
+                            placeholder="Confirm your password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <label for="terms">
+                        I agree to the <a href="#" data-modal="termsModal">Terms of Service</a> and 
+                        <a href="#" data-modal="privacyModal">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="newsletter" name="newsletter">
+                    <label for="newsletter">
+                        I'd like to receive updates about new challenges and platform features
+                    </label>
+                </div>
+
+                <button type="submit" id="registerBtn" class="btn btn-primary submit-btn">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Sign in here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms of Service Modal -->
+    <div id="termsModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Terms of Service</h3>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Last updated: September 2025</strong></p>
+                <h4>1. Acceptance of Terms</h4>
+                <p>By accessing and using ZamHack, you accept and agree to be bound by the terms and provision of this agreement.</p>
+
+                <h4>2. Platform Purpose</h4>
+                <p>ZamHack is a virtual hackathon platform designed to connect students with companies through AI-powered challenges and talent matching.</p>
+
+                <h4>3. User Responsibilities</h4>
+                <p>Users are responsible for maintaining the confidentiality of their account information and for all activities that occur under their account.</p>
+
+                <h4>4. Intellectual Property</h4>
+                <p>All content created on the platform remains the intellectual property of the respective creators, subject to the licensing terms agreed upon.</p>
+
+                <button type="button" class="btn btn-primary modal-close">I Understand</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div id="privacyModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Privacy Policy</h3>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Last updated: September 2025</strong></p>
+                <h4>Information We Collect</h4>
+                <p>We collect information you provide directly to us, such as when you create an account, participate in challenges, or contact us.</p>
+
+                <h4>How We Use Your Information</h4>
+                <p>We use the information we collect to provide, maintain, and improve our services, including matching students with relevant opportunities.</p>
+
+                <h4>Information Sharing</h4>
+                <p>We do not sell, trade, or otherwise transfer your personal information to third parties without your consent, except as described in this policy.</p>
+
+                <h4>Data Security</h4>
+                <p>We implement appropriate security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction.</p>
+
+                <button type="button" class="btn btn-primary modal-close">I Understand</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/auth.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Role selection handling (unchanged)
+            const roleCards = document.querySelectorAll('.role-card');
+            const selectedRoleInput = document.getElementById('selectedRole');
+            const studentFields = document.getElementById('studentFields');
+            const companyFields = document.getElementById('companyFields');
+
+            roleCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Remove selected class from all cards
+                    roleCards.forEach(c => c.classList.remove('selected'));
+
+                    // Add selected class to clicked card
+                    this.classList.add('selected');
+
+                    // Set the role value
+                    const role = this.getAttribute('data-role');
+                    selectedRoleInput.value = role;
+
+                    // Show/hide appropriate fields
+                    if (role === 'student') {
+                        studentFields.style.display = 'block';
+                        companyFields.style.display = 'none';
+                    } else if (role === 'company') {
+                        studentFields.style.display = 'none';
+                        companyFields.style.display = 'block';
+                    }
+                });
+            });
+
+            // Password strength checker (unchanged)
+            const passwordInput = document.getElementById('password');
+            const strengthBar = document.getElementById('passwordStrength');
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                if (password.length === 0) {
+                    strengthBar.classList.remove('show');
+                    return;
+                }
+
+                strengthBar.classList.add('show');
+                const strength = calculatePasswordStrength(password);
+                updateStrengthIndicator(strength);
+            });
+
+            function calculatePasswordStrength(password) {
+                let score = 0;
+                if (password.length >= 8) score++;
+                if (/[a-z]/.test(password)) score++;
+                if (/[A-Z]/.test(password)) score++;
+                if (/[0-9]/.test(password)) score++;
+                if (/[^a-zA-Z0-9]/.test(password)) score++;
+                return score;
+            }
+
+            function updateStrengthIndicator(strength) {
+                strengthFill.className = 'strength-fill';
+
+                switch (strength) {
+                    case 0:
+                    case 1:
+                        strengthFill.classList.add('strength-weak');
+                        strengthText.textContent = 'Weak password';
+                        break;
+                    case 2:
+                        strengthFill.classList.add('strength-fair');
+                        strengthText.textContent = 'Fair password';
+                        break;
+                    case 3:
+                    case 4:
+                        strengthFill.classList.add('strength-good');
+                        strengthText.textContent = 'Good password';
+                        break;
+                    case 5:
+                        strengthFill.classList.add('strength-strong');
+                        strengthText.textContent = 'Strong password';
+                        break;
+                }
+            }
+
+            // Form validation before submit (unchanged)
+            document.getElementById('registerForm').addEventListener('submit', function(e) {
+                if (!selectedRoleInput.value) {
+                    e.preventDefault();
+                    auth.showAlert('Please select whether you\'re a student or company', 'error');
+                    return;
+                }
+
+                const terms = document.getElementById('terms');
+                if (!terms.checked) {
+                    e.preventDefault();
+                    auth.showAlert('Please accept the Terms of Service', 'error');
+                    return;
+                }
+            });
+
+            // Animate the auth card on load (unchanged)
+            const authCard = document.querySelector('.auth-card');
+            authCard.style.opacity = '0';
+            authCard.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                authCard.style.transition = 'all 0.6s ease-out';
+                authCard.style.opacity = '1';
+                authCard.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

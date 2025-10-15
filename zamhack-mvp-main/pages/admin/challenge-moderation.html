@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge Moderation - ZamHack Admin</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            font-family: var(--font-primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .stat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+            position: relative;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .stat-label {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .moderation-tabs {
+            display: flex;
+            background: var(--bg-glass);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-xl);
+            overflow: hidden;
+            border: 1px solid var(--accent-alpha-20);
+        }
+
+        .tab-button {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: var(--spacing-lg);
+            color: var(--gray-medium);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            text-align: center;
+            border-right: 1px solid var(--accent-alpha-20);
+        }
+
+        .tab-button:last-child {
+            border-right: none;
+        }
+
+        .tab-button.active {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .challenges-grid {
+            display: grid;
+            gap: var(--spacing-lg);
+        }
+
+        .challenge-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            transition: var(--transition-normal);
+        }
+
+        .challenge-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .challenge-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .company-info {
+            color: var(--secondary);
+            font-size: 0.9rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .challenge-meta {
+            display: flex;
+            gap: var(--spacing-md);
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .status-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-xl);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .status-approved {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--supporting-3);
+            border: 1px solid var(--supporting-3);
+        }
+
+        .status-rejected {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+
+        .status-flagged {
+            background: rgba(255, 87, 34, 0.2);
+            color: #ff5722;
+            border: 1px solid #ff5722;
+        }
+
+        .priority-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-xl);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+        }
+
+        .priority-medium {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .priority-low {
+            background: rgba(108, 117, 125, 0.2);
+            color: #6c757d;
+        }
+
+        .challenge-description {
+            color: var(--gray-medium);
+            margin-bottom: var(--spacing-md);
+            line-height: 1.5;
+        }
+
+        .moderation-flags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .flag-tag {
+            background: rgba(255, 87, 34, 0.2);
+            color: #ff5722;
+            border: 1px solid rgba(255, 87, 34, 0.3);
+            padding: 2px var(--spacing-sm);
+            border-radius: var(--radius-xl);
+            font-size: 0.8rem;
+        }
+
+        .challenge-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            justify-content: flex-end;
+        }
+
+        .btn-icon {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: 0.9rem;
+        }
+
+        .quality-score {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--primary-alpha-30);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: var(--radius-xl);
+            transition: width 0.3s ease;
+        }
+
+        .score-excellent {
+            background: linear-gradient(90deg, var(--supporting-2), var(--supporting-3));
+        }
+
+        .score-good {
+            background: linear-gradient(90deg, #28a745, var(--supporting-2));
+        }
+
+        .score-fair {
+            background: linear-gradient(90deg, #ffc107, #fd7e14);
+        }
+
+        .score-poor {
+            background: linear-gradient(90deg, #dc3545, #fd7e14);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xxl);
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 1px solid var(--accent-alpha-20);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--gray-medium);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .review-section {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section-title {
+            color: var(--accent);
+            margin-bottom: var(--spacing-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .review-criteria {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .criteria-item {
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+        }
+
+        .criteria-label {
+            color: var(--white);
+            font-weight: 500;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .rating-buttons {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .rating-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--accent-alpha-30);
+            background: var(--primary-alpha-30);
+            color: var(--gray-medium);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .rating-btn:hover,
+        .rating-btn.active {
+            background: var(--accent);
+            color: var(--primary);
+            border-color: var(--accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xxl);
+            color: var(--gray-medium);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .moderation-tabs {
+                flex-direction: column;
+            }
+
+            .tab-button {
+                border-right: none;
+                border-bottom: 1px solid var(--accent-alpha-20);
+            }
+
+            .tab-button:last-child {
+                border-bottom: none;
+            }
+
+            .challenge-actions {
+                flex-direction: column;
+            }
+
+            .review-criteria {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="user-management.html">Users</a></li>
+                <li><a href="challenge-moderation.html" class="active">Challenges</a></li>
+                <li><a href="analytics.html">Analytics</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=2A3056&color=67FFF2" alt="Profile" class="user-avatar">
+                    <span class="user-name">Admin User</span>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Admin Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="user-management.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">👥</span>
+                    User Management
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="challenge-moderation.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">🔍</span>
+                    Challenge Moderation
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="analytics.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📊</span>
+                    Analytics
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="financial-management.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">💰</span>
+                    Financial Management
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="system-configuration.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">⚙️</span>
+                    System Configuration
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Challenge Moderation</h1>
+                <p style="color: var(--gray-medium); margin-top: var(--spacing-sm);">
+                    Review and moderate challenges to ensure quality and compliance
+                </p>
+            </div>
+            <div>
+                <button class="btn btn-outline" onclick="refreshChallenges()">
+                    🔄 Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="pendingReviews">0</div>
+                <div class="stat-label">Pending Reviews</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="approvedToday">0</div>
+                <div class="stat-label">Approved Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="flaggedChallenges">0</div>
+                <div class="stat-label">Flagged</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgQualityScore">0</div>
+                <div class="stat-label">Avg Quality Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalModerated">0</div>
+                <div class="stat-label">Total Moderated</div>
+            </div>
+        </div>
+
+        <!-- Moderation Tabs -->
+        <div class="moderation-tabs">
+            <button class="tab-button active" onclick="switchTab('pending')">
+                Pending Review (3)
+            </button>
+            <button class="tab-button" onclick="switchTab('flagged')">
+                Flagged (1)
+            </button>
+            <button class="tab-button" onclick="switchTab('approved')">
+                Approved
+            </button>
+            <button class="tab-button" onclick="switchTab('rejected')">
+                Rejected
+            </button>
+        </div>
+
+        <!-- Pending Review Tab -->
+        <div class="tab-content active" id="pending-tab">
+            <div class="challenges-grid" id="pendingChallenges">
+                <!-- Pending challenges will be populated here -->
+            </div>
+        </div>
+
+        <!-- Flagged Tab -->
+        <div class="tab-content" id="flagged-tab">
+            <div class="challenges-grid" id="flaggedChallenges">
+                <!-- Flagged challenges will be populated here -->
+            </div>
+        </div>
+
+        <!-- Approved Tab -->
+        <div class="tab-content" id="approved-tab">
+            <div class="challenges-grid" id="approvedChallenges">
+                <!-- Approved challenges will be populated here -->
+            </div>
+        </div>
+
+        <!-- Rejected Tab -->
+        <div class="tab-content" id="rejected-tab">
+            <div class="challenges-grid" id="rejectedChallenges">
+                <!-- Rejected challenges will be populated here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Review Modal -->
+    <div class="modal" id="reviewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Review Challenge</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <div class="review-section">
+                <div class="section-title">Challenge Details</div>
+                <div id="challengeDetails">
+                    <!-- Challenge details will be populated here -->
+                </div>
+            </div>
+
+            <div class="review-section">
+                <div class="section-title">Quality Assessment</div>
+                <div class="review-criteria">
+                    <div class="criteria-item">
+                        <div class="criteria-label">Content Quality</div>
+                        <div class="rating-buttons" data-criteria="content">
+                            <button class="rating-btn" data-rating="1">1</button>
+                            <button class="rating-btn" data-rating="2">2</button>
+                            <button class="rating-btn" data-rating="3">3</button>
+                            <button class="rating-btn" data-rating="4">4</button>
+                            <button class="rating-btn" data-rating="5">5</button>
+                        </div>
+                    </div>
+                    
+                    <div class="criteria-item">
+                        <div class="criteria-label">Technical Feasibility</div>
+                        <div class="rating-buttons" data-criteria="technical">
+                            <button class="rating-btn" data-rating="1">1</button>
+                            <button class="rating-btn" data-rating="2">2</button>
+                            <button class="rating-btn" data-rating="3">3</button>
+                            <button class="rating-btn" data-rating="4">4</button>
+                            <button class="rating-btn" data-rating="5">5</button>
+                        </div>
+                    </div>
+                    
+                    <div class="criteria-item">
+                        <div class="criteria-label">Educational Value</div>
+                        <div class="rating-buttons" data-criteria="educational">
+                            <button class="rating-btn" data-rating="1">1</button>
+                            <button class="rating-btn" data-rating="2">2</button>
+                            <button class="rating-btn" data-rating="3">3</button>
+                            <button class="rating-btn" data-rating="4">4</button>
+                            <button class="rating-btn" data-rating="5">5</button>
+                        </div>
+                    </div>
+                    
+                    <div class="criteria-item">
+                        <div class="criteria-label">Business Impact</div>
+                        <div class="rating-buttons" data-criteria="business">
+                            <button class="rating-btn" data-rating="1">1</button>
+                            <button class="rating-btn" data-rating="2">2</button>
+                            <button class="rating-btn" data-rating="3">3</button>
+                            <button class="rating-btn" data-rating="4">4</button>
+                            <button class="rating-btn" data-rating="5">5</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="review-section">
+                <div class="section-title">Moderation Notes</div>
+                <textarea class="form-input form-textarea" rows="4" placeholder="Add notes about your review decision..." id="moderationNotes"></textarea>
+            </div>
+
+            <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end; margin-top: var(--spacing-xl);">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="rejectChallenge()">Reject</button>
+                <button class="btn btn-secondary" onclick="flagChallenge()">Flag for Review</button>
+                <button class="btn btn-success" onclick="approveChallenge()">Approve</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script>
+        let challenges = [];
+        let currentChallenge = null;
+        let ratings = {
+            content: 0,
+            technical: 0,
+            educational: 0,
+            business: 0
+        };
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChallenges();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Rating buttons
+            document.querySelectorAll('.rating-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const criteria = this.parentElement.dataset.criteria;
+                    const rating = parseInt(this.dataset.rating);
+                    
+                    // Remove active from siblings
+                    this.parentElement.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active'));
+                    
+                    // Add active to clicked button
+                    this.classList.add('active');
+                    
+                    ratings[criteria] = rating;
+                });
+            });
+
+            // Modal close on background click
+            document.getElementById('reviewModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+        }
+
+        function loadChallenges() {
+            // Load challenges from localStorage or create sample data
+            const storedChallenges = localStorage.getItem('zamhack_moderation_queue');
+            
+            if (storedChallenges) {
+                challenges = JSON.parse(storedChallenges);
+            } else {
+                challenges = getSampleModerationChallenges();
+                localStorage.setItem('zamhack_moderation_queue', JSON.stringify(challenges));
+            }
+
+            updateStatistics();
+            renderChallenges();
+        }
+
+        function getSampleModerationChallenges() {
+            return [
+                {
+                    id: 1,
+                    title: "Smart Inventory Management System",
+                    company: "RetailTech Solutions",
+                    description: "Build a comprehensive inventory management system with real-time tracking, automated reordering, and analytics dashboard for retail businesses.",
+                    status: "pending",
+                    priority: "high",
+                    submittedAt: "2024-09-24T08:00:00Z",
+                    difficulty: "intermediate",
+                    duration: "3 weeks",
+                    skills: ["React", "Node.js", "Database Design", "REST APIs"],
+                    flags: [],
+                    qualityScore: 0,
+                    moderationNotes: ""
+                },
+                {
+                    id: 2,
+                    title: "Mobile Banking Security Enhancement",
+                    company: "FinanceSecure Corp",
+                    description: "Develop enhanced security features for mobile banking applications including biometric authentication and fraud detection algorithms.",
+                    status: "pending",
+                    priority: "high",
+                    submittedAt: "2024-09-24T10:30:00Z",
+                    difficulty: "advanced",
+                    duration: "4 weeks",
+                    skills: ["React Native", "Cybersecurity", "Machine Learning", "Biometrics"],
+                    flags: [],
+                    qualityScore: 0,
+                    moderationNotes: ""
+                },
+                {
+                    id: 3,
+                    title: "AI-Powered Customer Service Chatbot",
+                    company: "TechInnovate Solutions",
+                    description: "Create an intelligent chatbot that can handle customer inquiries, process orders, and provide technical support using natural language processing.",
+                    status: "pending",
+                    priority: "medium",
+                    submittedAt: "2024-09-24T14:15:00Z",
+                    difficulty: "advanced",
+                    duration: "3 weeks",
+                    skills: ["Python", "NLP", "Machine Learning", "API Integration"],
+                    flags: [],
+                    qualityScore: 0,
+                    moderationNotes: ""
+                },
+                {
+                    id: 4,
+                    title: "Blockchain Supply Chain Tracker",
+                    company: "LogiChain Ltd",
+                    description: "Build a blockchain-based system to track products through the supply chain with transparency and immutable records.",
+                    status: "flagged",
+                    priority: "low",
+                    submittedAt: "2024-09-23T16:45:00Z",
+                    difficulty: "advanced",
+                    duration: "5 weeks",
+                    skills: ["Blockchain", "Smart Contracts", "Web3", "Database"],
+                    flags: ["Technical Complexity", "Unrealistic Timeline"],
+                    qualityScore: 2.5,
+                    moderationNotes: "Challenge may be too complex for given timeline"
+                },
+                {
+                    id: 5,
+                    title: "E-commerce Analytics Dashboard",
+                    company: "DataDriven Commerce",
+                    description: "Create a comprehensive analytics dashboard for e-commerce platforms with real-time sales tracking, customer behavior analysis, and inventory insights.",
+                    status: "approved",
+                    priority: "medium",
+                    submittedAt: "2024-09-22T11:20:00Z",
+                    difficulty: "intermediate",
+                    duration: "2 weeks",
+                    skills: ["React", "D3.js", "Python", "SQL"],
+                    flags: [],
+                    qualityScore: 4.2,
+                    moderationNotes: "Well-structured challenge with clear objectives"
+                }
+            ];
+        }
+
+        function updateStatistics() {
+            const pending = challenges.filter(c => c.status === 'pending').length;
+            const approvedToday = challenges.filter(c => 
+                c.status === 'approved' && 
+                new Date(c.approvedAt || c.submittedAt).toDateString() === new Date().toDateString()
+            ).length;
+            const flagged = challenges.filter(c => c.status === 'flagged').length;
+            const totalScores = challenges.filter(c => c.qualityScore > 0);
+            const avgScore = totalScores.length > 0 ? 
+                (totalScores.reduce((sum, c) => sum + c.qualityScore, 0) / totalScores.length).toFixed(1) : 0;
+            const totalModerated = challenges.filter(c => c.status !== 'pending').length;
+
+            document.getElementById('pendingReviews').textContent = pending;
+            document.getElementById('approvedToday').textContent = approvedToday;
+            document.getElementById('flaggedChallenges').textContent = flagged;
+            document.getElementById('avgQualityScore').textContent = avgScore;
+            document.getElementById('totalModerated').textContent = totalModerated;
+        }
+
+        function renderChallenges() {
+            renderChallengesByStatus('pending', 'pendingChallenges');
+            renderChallengesByStatus('flagged', 'flaggedChallenges');
+            renderChallengesByStatus('approved', 'approvedChallenges');
+            renderChallengesByStatus('rejected', 'rejectedChallenges');
+        }
+
+        function renderChallengesByStatus(status, containerId) {
+            const container = document.getElementById(containerId);
+            const filteredChallenges = challenges.filter(c => c.status === status);
+
+            if (filteredChallenges.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <div style="font-size: 1.25rem; margin-bottom: var(--spacing-sm); color: var(--white);">
+                            No ${status} challenges
+                        </div>
+                        <div>All challenges in this category have been processed</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredChallenges.map(challenge => createChallengeCard(challenge)).join('');
+        }
+
+        function createChallengeCard(challenge) {
+            const submittedDate = new Date(challenge.submittedAt).toLocaleDateString();
+            const timeAgo = getTimeAgo(challenge.submittedAt);
+
+            return `
+                <div class="challenge-card">
+                    <div class="challenge-header">
+                        <div>
+                            <h3 class="challenge-title">${challenge.title}</h3>
+                            <div class="company-info">by ${challenge.company}</div>
+                            <div class="challenge-meta">
+                                <span>📅 Submitted ${timeAgo}</span>
+                                <span>⏱️ ${challenge.duration}</span>
+                                <span>📊 ${challenge.difficulty}</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: var(--spacing-xs); align-items: flex-end;">
+                            <span class="status-badge status-${challenge.status}">${challenge.status}</span>
+                            <span class="priority-badge priority-${challenge.priority}">${challenge.priority} priority</span>
+                        </div>
+                    </div>
+
+                    <p class="challenge-description">${challenge.description}</p>
+
+                    ${challenge.flags.length > 0 ? `
+                    <div class="moderation-flags">
+                        ${challenge.flags.map(flag => `<span class="flag-tag">${flag}</span>`).join('')}
+                    </div>
+                    ` : ''}
+
+                    ${challenge.qualityScore > 0 ? `
+                    <div class="quality-score">
+                        <span style="color: var(--gray-medium); font-size: 0.9rem;">Quality Score:</span>
+                        <div class="score-bar">
+                            <div class="score-fill ${getScoreClass(challenge.qualityScore)}" style="width: ${challenge.qualityScore * 20}%"></div>
+                        </div>
+                        <span style="color: var(--accent); font-weight: 600;">${challenge.qualityScore}/5</span>
+                    </div>
+                    ` : ''}
+
+                    <div class="challenge-actions">
+                        <button class="btn btn-outline btn-icon" onclick="viewChallengeDetails(${challenge.id})">
+                            👁️ View Details
+                        </button>
+                        ${challenge.status === 'pending' ? `
+                            <button class="btn btn-primary btn-icon" onclick="openReviewModal(${challenge.id})">
+                                🔍 Review
+                            </button>
+                        ` : ''}
+                        ${challenge.status === 'flagged' ? `
+                            <button class="btn btn-secondary btn-icon" onclick="openReviewModal(${challenge.id})">
+                                ✏️ Re-review
+                            </button>
+                        ` : ''}
+                        ${challenge.status === 'approved' || challenge.status === 'rejected' ? `
+                            <button class="btn btn-outline btn-icon" onclick="viewModerationHistory(${challenge.id})">
+                                📋 History
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTimeAgo(dateString) {
+            const now = new Date();
+            const date = new Date(dateString);
+            const diffInMinutes = Math.floor((now - date) / (1000 * 60));
+
+            if (diffInMinutes < 60) {
+                return `${diffInMinutes} minutes ago`;
+            } else if (diffInMinutes < 1440) {
+                return `${Math.floor(diffInMinutes / 60)} hours ago`;
+            } else {
+                return `${Math.floor(diffInMinutes / 1440)} days ago`;
+            }
+        }
+
+        function getScoreClass(score) {
+            if (score >= 4.5) return 'score-excellent';
+            if (score >= 3.5) return 'score-good';
+            if (score >= 2.5) return 'score-fair';
+            return 'score-poor';
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        function openReviewModal(challengeId) {
+            currentChallenge = challenges.find(c => c.id === challengeId);
+            if (!currentChallenge) return;
+
+            // Populate challenge details
+            document.getElementById('challengeDetails').innerHTML = `
+                <div style="background: var(--primary-alpha-30); border: 1px solid var(--accent-alpha-20); border-radius: var(--radius-md); padding: var(--spacing-lg);">
+                    <h4 style="color: var(--white); margin-bottom: var(--spacing-sm);">${currentChallenge.title}</h4>
+                    <p style="color: var(--secondary); margin-bottom: var(--spacing-sm);">by ${currentChallenge.company}</p>
+                    <p style="color: var(--gray-medium); margin-bottom: var(--spacing-md); line-height: 1.5;">${currentChallenge.description}</p>
+                    <div style="display: flex; gap: var(--spacing-lg); flex-wrap: wrap;">
+                        <div>
+                            <span style="color: var(--accent); font-weight: 500;">Difficulty:</span>
+                            <span style="color: var(--white);">${currentChallenge.difficulty}</span>
+                        </div>
+                        <div>
+                            <span style="color: var(--accent); font-weight: 500;">Duration:</span>
+                            <span style="color: var(--white);">${currentChallenge.duration}</span>
+                        </div>
+                        <div>
+                            <span style="color: var(--accent); font-weight: 500;">Priority:</span>
+                            <span style="color: var(--white);">${currentChallenge.priority}</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: var(--spacing-md);">
+                        <span style="color: var(--accent); font-weight: 500;">Required Skills:</span>
+                        <div style="display: flex; flex-wrap: wrap; gap: var(--spacing-xs); margin-top: var(--spacing-sm);">
+                            ${currentChallenge.skills.map(skill => `
+                                <span style="background: var(--secondary-alpha-30); color: var(--secondary); border: 1px solid var(--secondary-alpha-50); padding: 2px var(--spacing-sm); border-radius: var(--radius-xl); font-size: 0.8rem;">${skill}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Reset ratings
+            ratings = { content: 0, technical: 0, educational: 0, business: 0 };
+            document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Clear notes
+            document.getElementById('moderationNotes').value = currentChallenge.moderationNotes || '';
+
+            document.getElementById('reviewModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('reviewModal').classList.remove('show');
+            currentChallenge = null;
+        }
+
+        function approveChallenge() {
+            if (!currentChallenge) return;
+
+            const avgRating = Object.values(ratings).reduce((sum, rating) => sum + rating, 0) / 4;
+            const notes = document.getElementById('moderationNotes').value;
+
+            currentChallenge.status = 'approved';
+            currentChallenge.qualityScore = avgRating;
+            currentChallenge.moderationNotes = notes;
+            currentChallenge.approvedAt = new Date().toISOString();
+
+            saveChallenges();
+            showToast('Challenge approved successfully!', 'success');
+            closeModal();
+        }
+
+        function rejectChallenge() {
+            if (!currentChallenge) return;
+            
+            const notes = document.getElementById('moderationNotes').value;
+            if (!notes.trim()) {
+                showToast('Please provide rejection reasons in the notes', 'error');
+                return;
+            }
+
+            currentChallenge.status = 'rejected';
+            currentChallenge.moderationNotes = notes;
+            currentChallenge.rejectedAt = new Date().toISOString();
+
+            saveChallenges();
+            showToast('Challenge rejected', 'success');
+            closeModal();
+        }
+
+        function flagChallenge() {
+            if (!currentChallenge) return;
+
+            const notes = document.getElementById('moderationNotes').value;
+            
+            currentChallenge.status = 'flagged';
+            currentChallenge.moderationNotes = notes;
+            currentChallenge.flaggedAt = new Date().toISOString();
+
+            // Add some sample flags based on common issues
+            if (!currentChallenge.flags.includes('Requires Review')) {
+                currentChallenge.flags.push('Requires Review');
+            }
+
+            saveChallenges();
+            showToast('Challenge flagged for additional review', 'warning');
+            closeModal();
+        }
+
+        function saveChallenges() {
+            localStorage.setItem('zamhack_moderation_queue', JSON.stringify(challenges));
+            updateStatistics();
+            renderChallenges();
+        }
+
+        function refreshChallenges() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '🔄 Refreshing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                loadChallenges();
+                btn.textContent = originalText;
+                btn.disabled = false;
+                showToast('Challenges refreshed successfully!', 'success');
+            }, 1000);
+        }
+
+        function viewChallengeDetails(challengeId) {
+            // In a real app, this would open a detailed view
+            const challenge = challenges.find(c => c.id === challengeId);
+            if (challenge) {
+                showToast(`Viewing details for: ${challenge.title}`, 'info');
+            }
+        }
+
+        function viewModerationHistory(challengeId) {
+            // In a real app, this would show moderation history
+            const challenge = challenges.find(c => c.id === challengeId);
+            if (challenge) {
+                showToast(`Viewing moderation history for: ${challenge.title}`, 'info');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'var(--supporting-2)' : type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : 'var(--accent)'};
+                color: ${type === 'warning' ? 'var(--primary)' : 'var(--white)'};
+                padding: var(--spacing-md) var(--spacing-lg);
+                border-radius: var(--radius-md);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                z-index: 1001;
+                animation: slideInRight 0.3s ease-out;
+                max-width: 400px;
+            `;
+
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease-in';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Add toast animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); }
+                to { transform: translateX(0); }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); }
+                to { transform: translateX(100%); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Export functions for global access
+        window.switchTab = switchTab;
+        window.openReviewModal = openReviewModal;
+        window.closeModal = closeModal;
+        window.approveChallenge = approveChallenge;
+        window.rejectChallenge = rejectChallenge;
+        window.flagChallenge = flagChallenge;
+        window.refreshChallenges = refreshChallenges;
+        window.viewChallengeDetails = viewChallengeDetails;
+        window.viewModerationHistory = viewModerationHistory;
+    </script>
+</body>
+</html>

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Challenge - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-sm);
+            font-family: var(--font-primary);
+        }
+
+        .page-subtitle {
+            color: var(--gray-medium);
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .wizard-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .wizard-progress {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary-alpha-30);
+            z-index: 1;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            transition: width 0.5s ease;
+            z-index: 2;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 3;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-alpha-30);
+            border: 2px solid var(--accent-alpha-20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--gray-medium);
+            margin-bottom: var(--spacing-sm);
+            transition: all var(--transition-normal);
+        }
+
+        .step.active .step-circle {
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-color: var(--accent);
+            color: var(--primary);
+        }
+
+        .step.completed .step-circle {
+            background: var(--supporting-2);
+            border-color: var(--supporting-2);
+            color: var(--white);
+        }
+
+        .step-label {
+            font-size: 0.9rem;
+            color: var(--gray-medium);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .step.active .step-label {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .wizard-form {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xxl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wizard-form::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--supporting-3));
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        .step-title {
+            font-size: 1.75rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-sm);
+            font-family: var(--font-primary);
+        }
+
+        .step-description {
+            color: var(--gray-medium);
+            margin-bottom: var(--spacing-xl);
+            font-size: 1.05rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+        }
+
+        .form-group-full {
+            grid-column: span 2;
+        }
+
+        .ai-analysis {
+            background: var(--accent-alpha-10);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .ai-title {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .ai-loading {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            color: var(--gray-medium);
+        }
+
+        .ai-result {
+            display: none;
+        }
+
+        .ai-result.show {
+            display: block;
+        }
+
+        .difficulty-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+
+        .difficulty-card {
+            background: var(--primary-alpha-30);
+            border: 2px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .difficulty-card:hover {
+            border-color: var(--accent);
+        }
+
+        .difficulty-card.selected {
+            border-color: var(--accent);
+            background: var(--accent-alpha-20);
+        }
+
+        .difficulty-icon {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+            display: block;
+        }
+
+        .difficulty-title {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .difficulty-description {
+            font-size: 0.9rem;
+            color: var(--gray-medium);
+        }
+
+        .skills-selector {
+            margin-top: var(--spacing-md);
+        }
+
+        .skills-input {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .skill-tag {
+            background: var(--secondary);
+            color: var(--white);
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: var(--radius-xl);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            animation: bounceIn 0.3s ease-out;
+        }
+
+        .skill-remove {
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .timeline-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+
+        .timeline-card {
+            background: var(--primary-alpha-30);
+            border: 2px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-normal);
+        }
+
+        .timeline-card:hover,
+        .timeline-card.selected {
+            border-color: var(--accent);
+            background: var(--accent-alpha-20);
+        }
+
+        .timeline-duration {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .timeline-label {
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        .preview-section {
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+        }
+
+        .preview-title {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: var(--spacing-lg);
+            font-size: 1.2rem;
+        }
+
+        .preview-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .company-preview {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .company-logo-preview {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .wizard-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: var(--spacing-xl);
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid var(--accent-alpha-20);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .step-info {
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .spinner-inline {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--accent-alpha-30);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounceIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group-full {
+                grid-column: span 1;
+            }
+
+            .difficulty-selector,
+            .timeline-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .wizard-navigation {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="create-challenge.html" class="active">Create Challenge</a></li>
+                <li><a href="manage-challenges.html">Manage Challenges</a></li>
+                <li><a href="talent-discovery.html">Find Talent</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=Maria+Santos&background=67FFF2&color=2A3056" alt="Profile" class="user-avatar">
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">🏢 Company Profile</a>
+                        <a href="manage-challenges.html" class="dropdown-item">📋 My Challenges</a>
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Company Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="create-challenge.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">➕</span>
+                    Create Challenge
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="manage-challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">📋</span>
+                    Manage Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="talent-discovery.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🎯</span>
+                    Find Talent
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Create New Challenge</h1>
+            <p class="page-subtitle">Transform your business problems into engaging hackathon challenges</p>
+        </div>
+
+        <div class="wizard-container">
+            <!-- Progress Steps -->
+            <div class="wizard-progress">
+                <div class="progress-steps">
+                    <div class="progress-line" id="progressLine"></div>
+                    
+                    <div class="step active" data-step="1">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Problem Description</div>
+                    </div>
+                    
+                    <div class="step" data-step="2">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">AI Analysis</div>
+                    </div>
+                    
+                    <div class="step" data-step="3">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Challenge Details</div>
+                    </div>
+                    
+                    <div class="step" data-step="4">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Requirements</div>
+                    </div>
+                    
+                    <div class="step" data-step="5">
+                        <div class="step-circle">5</div>
+                        <div class="step-label">Preview & Publish</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wizard Form -->
+            <form class="wizard-form" id="challengeForm">
+                <!-- Step 1: Problem Description -->
+                <div class="form-step active" data-step="1">
+                    <h2 class="step-title">Describe Your Business Problem</h2>
+                    <p class="step-description">Tell us about the challenge you're facing. Our AI will analyze it and help create an engaging hackathon challenge.</p>
+
+                    <div class="form-group">
+                        <label for="problemTitle" class="form-label">Problem Title</label>
+                        <input type="text" id="problemTitle" name="problemTitle" class="form-input" placeholder="e.g., Customer Data Analytics Dashboard" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="problemDescription" class="form-label">Detailed Problem Description</label>
+                        <textarea id="problemDescription" name="problemDescription" class="form-input form-textarea" rows="6" placeholder="Describe your business problem in detail. Include context, current challenges, and what you're trying to achieve..." required></textarea>
+                        <div class="form-help">Be as detailed as possible - this helps our AI create better challenges</div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="industry" class="form-label">Industry</label>
+                            <select id="industry" name="industry" class="form-input form-select" required>
+                                <option value="">Select industry</option>
+                                <option value="technology">Technology</option>
+                                <option value="finance">Finance</option>
+                                <option value="healthcare">Healthcare</option>
+                                <option value="retail">Retail</option>
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="education">Education</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="urgency" class="form-label">Problem Urgency</label>
+                            <select id="urgency" name="urgency" class="form-input form-select" required>
+                                <option value="">Select urgency</option>
+                                <option value="low">Low - Nice to have solution</option>
+                                <option value="medium">Medium - Important for business</option>
+                                <option value="high">High - Critical business need</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expectedOutcome" class="form-label">Expected Outcome</label>
+                        <textarea id="expectedOutcome" name="expectedOutcome" class="form-input form-textarea" rows="3" placeholder="What would a successful solution look like? What impact do you expect?" required></textarea>
+                    </div>
+                </div>
+
+                <!-- Step 2: AI Analysis -->
+                <div class="form-step" data-step="2">
+                    <h2 class="step-title">AI Analysis & Suggestions</h2>
+                    <p class="step-description">Our AI is analyzing your problem and generating challenge suggestions.</p>
+
+                    <div class="ai-analysis">
+                        <div class="ai-title">
+                            🤖 AI Analysis
+                            <div class="ai-loading" id="aiLoading">
+                                <div class="spinner-inline"></div>
+                                Analyzing your problem...
+                            </div>
+                        </div>
+                        
+                        <div class="ai-result" id="aiResult">
+                            <div style="margin-bottom: var(--spacing-md);">
+                                <strong>Problem Analysis:</strong>
+                                <p id="aiAnalysisText"></p>
+                            </div>
+                            
+                            <div style="margin-bottom: var(--spacing-md);">
+                                <strong>Suggested Challenge Type:</strong>
+                                <p id="aiChallengeType"></p>
+                            </div>
+                            
+                            <div>
+                                <strong>Recommended Skills:</strong>
+                                <div id="aiSkills" class="skill-tags" style="margin-top: var(--spacing-sm);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Challenge Details -->
+                <div class="form-step" data-step="3">
+                    <h2 class="step-title">Challenge Configuration</h2>
+                    <p class="step-description">Configure the basic parameters for your hackathon challenge.</p>
+
+                    <div class="form-group">
+                        <label for="challengeTitle" class="form-label">Challenge Title</label>
+                        <input type="text" id="challengeTitle" name="challengeTitle" class="form-input" placeholder="Enter an engaging challenge title" required>
+                        <div class="form-help">This will be visible to students browsing challenges</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="challengeDescription" class="form-label">Challenge Description</label>
+                        <textarea id="challengeDescription" name="challengeDescription" class="form-input form-textarea" rows="5" placeholder="Describe what participants need to build or solve..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Difficulty Level</label>
+                        <div class="difficulty-selector">
+                            <div class="difficulty-card" data-difficulty="beginner">
+                                <span class="difficulty-icon">🟢</span>
+                                <div class="difficulty-title">Beginner</div>
+                                <div class="difficulty-description">Students with basic skills</div>
+                            </div>
+                            <div class="difficulty-card" data-difficulty="intermediate">
+                                <span class="difficulty-icon">🟡</span>
+                                <div class="difficulty-title">Intermediate</div>
+                                <div class="difficulty-description">Some experience required</div>
+                            </div>
+                            <div class="difficulty-card" data-difficulty="advanced">
+                                <span class="difficulty-icon">🔴</span>
+                                <div class="difficulty-title">Advanced</div>
+                                <div class="difficulty-description">Expert-level challenge</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="difficulty" name="difficulty" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Challenge Duration</label>
+                        <div class="timeline-selector">
+                            <div class="timeline-card" data-duration="1">
+                                <div class="timeline-duration">1</div>
+                                <div class="timeline-label">Week</div>
+                            </div>
+                            <div class="timeline-card" data-duration="2">
+                                <div class="timeline-duration">2</div>
+                                <div class="timeline-label">Weeks</div>
+                            </div>
+                            <div class="timeline-card" data-duration="3">
+                                <div class="timeline-duration">3</div>
+                                <div class="timeline-label">Weeks</div>
+                            </div>
+                            <div class="timeline-card" data-duration="4">
+                                <div class="timeline-duration">4</div>
+                                <div class="timeline-label">Weeks</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="duration" name="duration" required>
+                    </div>
+                </div>
+
+                <!-- Step 4: Requirements -->
+                <div class="form-step" data-step="4">
+                    <h2 class="step-title">Skills & Requirements</h2>
+                    <p class="step-description">Define the skills and technical requirements for this challenge.</p>
+
+                    <div class="form-group">
+                        <label class="form-label">Required Skills</label>
+                        <div class="skills-input">
+                            <input type="text" id="skillInput" class="form-input" placeholder="Type a skill and press Enter" style="flex: 1;">
+                            <button type="button" class="btn btn-secondary" onclick="addSkill()">Add Skill</button>
+                        </div>
+                        <div class="skill-tags" id="selectedSkills"></div>
+                        <div class="form-help">Add skills that participants should have or will learn</div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="maxParticipants" class="form-label">Maximum Participants</label>
+                            <input type="number" id="maxParticipants" name="maxParticipants" class="form-input" min="1" max="500" value="50" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="teamSize" class="form-label">Team Size</label>
+                            <select id="teamSize" name="teamSize" class="form-input form-select" required>
+                                <option value="individual">Individual</option>
+                                <option value="2-3">Teams of 2-3</option>
+                                <option value="3-5">Teams of 3-5</option>
+                                <option value="flexible">Flexible</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="deliverables" class="form-label">Expected Deliverables</label>
+                        <textarea id="deliverables" name="deliverables" class="form-input form-textarea" rows="4" placeholder="What should participants submit? (e.g., working prototype, design files, presentation, code repository...)" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="evaluationCriteria" class="form-label">Evaluation Criteria</label>
+                        <textarea id="evaluationCriteria" name="evaluationCriteria" class="form-input form-textarea" rows="4" placeholder="How will submissions be evaluated? (e.g., functionality, creativity, code quality, presentation...)" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="resources" class="form-label">Resources & Documentation</label>
+                        <textarea id="resources" name="resources" class="form-input form-textarea" rows="3" placeholder="Any APIs, datasets, documentation, or tools participants should use..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Step 5: Preview & Publish -->
+                <div class="form-step" data-step="5">
+                    <h2 class="step-title">Preview & Publish</h2>
+                    <p class="step-description">Review your challenge before publishing it to the platform.</p>
+
+                    <div class="preview-section">
+                        <div class="preview-title">🔍 Challenge Preview</div>
+                        <div class="preview-card">
+                            <div class="preview-header">
+                                <div class="company-preview">
+                                    <div class="company-logo-preview">TC</div>
+                                    <div>
+                                        <div style="color: var(--accent); font-size: 0.9rem; font-weight: 500;">TechConnect Zamboanga</div>
+                                    </div>
+                                </div>
+                                <div class="difficulty-badge" id="previewDifficulty">Intermediate</div>
+                            </div>
+
+                            <h3 id="previewTitle" style="color: var(--white); margin-bottom: var(--spacing-sm);">Challenge Title</h3>
+                            <p id="previewDescription" style="color: var(--gray-medium); margin-bottom: var(--spacing-md);">Challenge description will appear here...</p>
+
+                            <div class="challenge-skills" style="margin-bottom: var(--spacing-md);">
+                                <div id="previewSkills" class="skill-tags"></div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; color: var(--gray-medium); font-size: 0.9rem;">
+                                <div>
+                                    <span>⏱️</span>
+                                    <span id="previewDuration">Duration</span>
+                                </div>
+                                <div>
+                                    <span>👥</span>
+                                    <span id="previewParticipants">Max participants</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); margin-top: var(--spacing-lg);">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="publishImmediately" name="publishImmediately" style="margin-right: var(--spacing-sm);">
+                                Publish immediately
+                            </label>
+                            <div class="form-help">Uncheck to save as draft</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <input type="checkbox" id="notifyStudents" name="notifyStudents" checked style="margin-right: var(--spacing-sm);">
+                                Notify matching students
+                            </label>
+                            <div class="form-help">Send notifications to students with relevant skills</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div class="wizard-navigation">
+                    <div class="step-info">
+                        Step <span id="currentStepInfo">1</span> of 5
+                    </div>
+                    <div class="nav-buttons">
+                        <button type="button" class="btn btn-outline" id="prevBtn" onclick="previousStep()" disabled>Previous</button>
+                        <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextStep()">Next</button>
+                        <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                            <span id="submitText">Publish Challenge</span>
+                            <div id="submitLoading" class="spinner-inline" style="display: none; margin-left: var(--spacing-sm);"></div>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        let selectedSkills = [];
+
+        function nextStep() {
+            if (validateStep(currentStep)) {
+                if (currentStep === 1) {
+                    // Trigger AI analysis
+                    performAIAnalysis();
+                }
+                
+                if (currentStep < totalSteps) {
+                    setStep(currentStep + 1);
+                }
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                setStep(currentStep - 1);
+            }
+        }
+
+        function setStep(step) {
+            // Update current step
+            currentStep = step;
+
+            // Update progress
+            updateProgress();
+
+            // Show/hide form steps
+            document.querySelectorAll('.form-step').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector(`[data-step="${step}"]`).classList.add('active');
+
+            // Update navigation
+            updateNavigation();
+
+            // Update preview if on step 5
+            if (step === 5) {
+                updatePreview();
+            }
+
+            // Update step info
+            document.getElementById('currentStepInfo').textContent = step;
+        }
+
+        function updateProgress() {
+            // Update step indicators
+            document.querySelectorAll('.step').forEach((el, index) => {
+                const stepNum = index + 1;
+                el.classList.remove('active', 'completed');
+                
+                if (stepNum < currentStep) {
+                    el.classList.add('completed');
+                    el.querySelector('.step-circle').innerHTML = '✓';
+                } else if (stepNum === currentStep) {
+                    el.classList.add('active');
+                    el.querySelector('.step-circle').innerHTML = stepNum;
+                } else {
+                    el.querySelector('.step-circle').innerHTML = stepNum;
+                }
+            });
+
+            // Update progress line
+            const progressPercentage = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressLine').style.width = progressPercentage + '%';
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            prevBtn.disabled = currentStep === 1;
+            
+            if (currentStep === totalSteps) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function validateStep(step) {
+            const stepElement = document.querySelector(`[data-step="${step}"]`);
+            const requiredFields = stepElement.querySelectorAll('[required]');
+            
+            for (let field of requiredFields) {
+                if (!field.value.trim()) {
+                    field.focus();
+                    zamhack.showToast('Please fill in all required fields', 'error');
+                    return false;
+                }
+            }
+
+            // Additional validation for specific steps
+            if (step === 3) {
+                if (!document.getElementById('difficulty').value) {
+                    zamhack.showToast('Please select a difficulty level', 'error');
+                    return false;
+                }
+                if (!document.getElementById('duration').value) {
+                    zamhack.showToast('Please select a duration', 'error');
+                    return false;
+                }
+            }
+
+            if (step === 4 && selectedSkills.length === 0) {
+                zamhack.showToast('Please add at least one required skill', 'error');
+                return false;
+            }
+
+            return true;
+        }
+
+        function performAIAnalysis() {
+            const loading = document.getElementById('aiLoading');
+            const result = document.getElementById('aiResult');
+            
+            loading.style.display = 'flex';
+            result.classList.remove('show');
+
+            // Simulate AI analysis
+            setTimeout(() => {
+                const problemDescription = document.getElementById('problemDescription').value;
+                const industry = document.getElementById('industry').value;
+
+                // Mock AI analysis results
+                document.getElementById('aiAnalysisText').textContent = 
+                    `Based on your description, this appears to be a ${industry} challenge focusing on data visualization and user interface development. The problem requires both technical implementation and user experience design skills.`;
+
+                document.getElementById('aiChallengeType').textContent = 
+                    'Full-Stack Development Challenge with emphasis on data analytics and dashboard creation';
+
+                // Add suggested skills
+                const suggestedSkills = ['React', 'Node.js', 'D3.js', 'MongoDB', 'REST APIs'];
+                const aiSkillsContainer = document.getElementById('aiSkills');
+                aiSkillsContainer.innerHTML = suggestedSkills.map(skill => 
+                    `<span class="skill-tag">${skill}</span>`
+                ).join('');
+
+                // Pre-fill some form fields
+                if (!document.getElementById('challengeTitle').value) {
+                    document.getElementById('challengeTitle').value = document.getElementById('problemTitle').value;
+                }
+
+                loading.style.display = 'none';
+                result.classList.add('show');
+            }, 2000);
+        }
+
+        function addSkill() {
+            const skillInput = document.getElementById('skillInput');
+            const skill = skillInput.value.trim();
+            
+            if (skill && !selectedSkills.includes(skill)) {
+                selectedSkills.push(skill);
+                updateSkillsDisplay();
+                skillInput.value = '';
+            }
+        }
+
+        function removeSkill(skill) {
+            selectedSkills = selectedSkills.filter(s => s !== skill);
+            updateSkillsDisplay();
+        }
+
+        function updateSkillsDisplay() {
+            const container = document.getElementById('selectedSkills');
+            container.innerHTML = selectedSkills.map(skill => 
+                `<span class="skill-tag">
+                    ${skill}
+                    <button type="button" class="skill-remove" onclick="removeSkill('${skill}')">×</button>
+                </span>`
+            ).join('');
+        }
+
+        function updatePreview() {
+            document.getElementById('previewTitle').textContent = 
+                document.getElementById('challengeTitle').value || 'Challenge Title';
+            
+            document.getElementById('previewDescription').textContent = 
+                document.getElementById('challengeDescription').value || 'Challenge description will appear here...';
+            
+            const difficulty = document.getElementById('difficulty').value;
+            if (difficulty) {
+                const difficultyBadge = document.getElementById('previewDifficulty');
+                difficultyBadge.textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+                difficultyBadge.className = `difficulty-badge difficulty-${difficulty}`;
+            }
+            
+            document.getElementById('previewDuration').textContent = 
+                (document.getElementById('duration').value || '2') + ' weeks';
+            
+            document.getElementById('previewParticipants').textContent = 
+                (document.getElementById('maxParticipants').value || '50') + ' max participants';
+
+            const previewSkillsContainer = document.getElementById('previewSkills');
+            previewSkillsContainer.innerHTML = selectedSkills.map(skill => 
+                `<span class="skill-tag" style="background: var(--primary-alpha-30); border: 1px solid var(--accent-alpha-20); color: var(--white);">${skill}</span>`
+            ).join('');
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Difficulty selection
+            document.querySelectorAll('.difficulty-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.difficulty-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('difficulty').value = this.dataset.difficulty;
+                });
+            });
+
+            // Duration selection
+            document.querySelectorAll('.timeline-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.timeline-card').forEach(c => c.classList.remove('selected'));
+                    this.classList.add('selected');
+                    document.getElementById('duration').value = this.dataset.duration;
+                });
+            });
+
+            // Skill input
+            document.getElementById('skillInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addSkill();
+                }
+            });
+
+            // Form submission
+            document.getElementById('challengeForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submitBtn');
+                const submitText = document.getElementById('submitText');
+                const submitLoading = document.getElementById('submitLoading');
+                
+                submitBtn.disabled = true;
+                submitText.textContent = 'Creating Challenge...';
+                submitLoading.style.display = 'inline-block';
+
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                const isPublished = document.getElementById('publishImmediately').checked;
+                const message = isPublished ? 
+                    'Challenge published successfully!' : 
+                    'Challenge saved as draft!';
+                
+                zamhack.showToast(message, 'success');
+                
+                // Reset form or redirect
+                setTimeout(() => {
+                    window.location.href = 'manage-challenges.html';
+                }, 1500);
+            });
+
+            // Initialize
+            updateProgress();
+            updateNavigation();
+
+            // Add CSS for difficulty badges in preview
+            const style = document.createElement('style');
+            style.textContent = `
+                .difficulty-badge {
+                    padding: var(--spacing-xs) var(--spacing-sm);
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    border-radius: var(--radius-xl);
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+                .difficulty-beginner {
+                    background: rgba(40, 167, 69, 0.2);
+                    color: var(--supporting-3);
+                    border: 1px solid var(--supporting-3);
+                }
+                .difficulty-intermediate {
+                    background: rgba(255, 193, 7, 0.2);
+                    color: #ffc107;
+                    border: 1px solid #ffc107;
+                }
+                .difficulty-advanced {
+                    background: rgba(220, 53, 69, 0.2);
+                    color: #dc3545;
+                    border: 1px solid #dc3545;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>

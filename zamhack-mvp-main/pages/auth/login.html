@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - ZamHack</title>
+
+  <!-- Theme Colors -->
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+
+  <!-- Font Awesome for icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  >
+
+  <style>
+    body {
+      font-family: var(--font-primary);
+      background: linear-gradient(135deg, #003E54 0%, #3770FF 100%);
+      color: var(--white);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .auth-logo {
+      font-size: 2.2rem;
+      font-weight: 800;
+      text-align: center;
+      color: #00E0FF;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 12px rgba(55, 112, 255, 0.5);
+    }
+
+    .auth-title {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--white);
+    }
+
+    .auth-subtitle {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--gray-300);
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .form-group i {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      color: var(--gray-400);
+    }
+
+    input {
+      width: 100%;
+      padding: 0.85rem 1rem 0.85rem 40px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      transition: background 0.3s ease;
+    }
+
+    input::placeholder {
+      color: var(--gray-400);
+    }
+
+    input:focus {
+      outline: 2px solid var(--secondary);
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(90deg, #3770FF, #0A5F7C);
+      color: white;
+      font-weight: 600;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background: linear-gradient(90deg, #2556D9, #003E54);
+      transform: translateY(-2px);
+    }
+
+    .forgot-password {
+      text-align: right;
+      margin-top: 0.5rem;
+    }
+
+    .forgot-password a {
+      color: #AFCBFF;
+      text-decoration: none;
+      font-size: 0.85rem;
+    }
+
+    .forgot-password a:hover {
+      text-decoration: underline;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--gray-300);
+    }
+
+    .auth-footer a {
+      color: #5B8BFF;
+      font-weight: 600;
+    }
+
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .auth-card {
+        padding: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="auth-logo">ZamHack</div>
+    <h1 class="auth-title">Welcome Back</h1>
+    <p class="auth-subtitle">Sign in to your account to continue</p>
+
+    <form id="loginForm" class="auth-form">
+      <div class="form-group">
+        <i class="fa-solid fa-envelope"></i>
+        <input 
+        type="email" 
+        id="email" 
+        name="email" 
+        placeholder="Email Address" 
+        required>
+      </div>
+
+      <div class="form-group">
+        <i class="fa-solid fa-lock"></i>
+        <input 
+        type="password" 
+        id="password"
+        name="password" 
+       placeholder="Password" 
+        required>
+      </div>
+
+      <div class="forgot-password">
+                        <a href="#" data-modal="forgotPasswordModal">Forgot your password?</a>
+                    </div>
+
+      <button type="submit" class="submit-btn">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Don't have an account? <a href="register.html">Create one</a></p>
+    </div>
+  </div>
+ <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Reset Password</h3>
+                <button type="button" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">Enter your email address and we'll send you a link to reset your password.</p>
+                <form id="forgotPasswordForm">
+                    <div class="form-group">
+                        <label for="resetEmail" class="form-label">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="resetEmail" 
+                            name="resetEmail" 
+                            class="form-input" 
+                            placeholder="Enter your email"
+                            required
+                        >
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="button" class="btn btn-outline flex-grow modal-close">Cancel</button>
+                        <button type="submit" class="btn btn-primary flex-grow">Send Reset Link</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Account Info -->
+    <div style="position: fixed; bottom: 20px; left: 20px; background: var(--bg-glass); padding: 15px; border-radius: 8px; border: 1px solid var(--accent-alpha-20); max-width: 300px; font-size: 0.875rem; backdrop-filter: blur(10px);">
+        <div style="color: var(--accent); font-weight: 600; margin-bottom: 8px;">Demo Accounts:</div>
+        <div>Student: student@test.com</div>
+        <div>Company: company@test.com</div>
+        <div>Admin: admin@test.com</div>
+        <div style="margin-top: 8px; color: var(--gray-medium);">Password: password123</div>
+    </div>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        // Handle forgot password form
+        document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('resetEmail').value;
+            
+            // Simulate sending reset email
+            setTimeout(() => {
+                auth.showAlert(`Password reset link sent to ${email}`, 'success');
+                zamhack.closeModal();
+                document.getElementById('forgotPasswordForm').reset();
+            }, 1000);
+        });
+
+        // Add some visual enhancements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate the auth card on load
+            const authCard = document.querySelector('.auth-card');
+            authCard.style.opacity = '0';
+            authCard.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                authCard.style.transition = 'all 0.6s ease-out';
+                authCard.style.opacity = '1';
+                authCard.style.transform = 'translateY(0)';
+            }, 100);
+
+            // Add floating animation to the logo
+            const logo = document.querySelector('.auth-logo');
+            setInterval(() => {
+                logo.style.transform = 'translateY(-2px)';
+                setTimeout(() => {
+                    logo.style.transform = 'translateY(0)';
+                }, 1000);
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Challenges - ZamHack</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <style>
+        .main-content {
+            margin-left: 250px;
+            padding: 100px 2rem 2rem;
+            min-height: 100vh;
+            background: var(--white);
+        }
+
+        .page-header {
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: var(--spacing-sm);
+            font-family: var(--font-primary);
+        }
+
+        .page-subtitle {
+            color: var(--gray-medium);
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .challenges-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .overview-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            text-align: center;
+            transition: var(--transition-normal);
+            cursor: pointer;
+        }
+
+        .overview-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px var(--accent-alpha-20);
+        }
+
+        .overview-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--spacing-md);
+            font-size: 1.25rem;
+        }
+
+        .overview-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .overview-label {
+            color: var(--white);
+            font-weight: 500;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .overview-change {
+            font-size: 0.8rem;
+            color: var(--supporting-3);
+        }
+
+        .challenges-tabs {
+            display: flex;
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-xl);
+            gap: var(--spacing-sm);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: transparent;
+            border: none;
+            color: var(--gray-medium);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: var(--accent-alpha-10);
+            color: var(--white);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .challenges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .challenge-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-alpha-10), transparent);
+            transition: var(--transition-slow);
+        }
+
+        .challenge-card:hover::before {
+            left: 100%;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 40px var(--accent-alpha-20);
+        }
+
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .company-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .company-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .company-name {
+            color: var(--accent);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: var(--radius-xl);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-in-progress {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .status-submitted {
+            background: rgba(103, 255, 242, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .status-completed {
+            background: rgba(40, 167, 69, 0.2);
+            color: var(--supporting-3);
+            border: 1px solid var(--supporting-3);
+        }
+
+        .status-overdue {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+
+        .challenge-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: var(--spacing-sm);
+            line-height: 1.3;
+        }
+
+        .challenge-description {
+            color: var(--gray-medium);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: var(--spacing-md);
+            display: -webkit-box;
+            /**-webkit-line-clamp: 2;**/
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .challenge-progress {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .progress-label {
+            color: var(--white);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .progress-percentage {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .challenge-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            color: var(--gray-medium);
+            font-size: 0.9rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .deadline-urgent {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .deadline-soon {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .challenge-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .skill-tag {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            color: var(--white);
+        }
+
+        .challenge-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: var(--spacing-sm);
+            font-size: 0.9rem;
+        }
+
+        .submission-info {
+            background: var(--accent-alpha-10);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .submission-title {
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            font-size: 0.9rem;
+        }
+
+        .submission-details {
+            color: var(--white);
+            font-size: 0.85rem;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .submission-score {
+            color: var(--supporting-3);
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xxl);
+            color: var(--gray-medium);
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            color: var(--white);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-medium);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 45px;
+            background: var(--primary-alpha-30);
+            border: 1px solid var(--accent-alpha-20);
+            border-radius: var(--radius-xl);
+            color: var(--white);
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: var(--spacing-md);
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 80px 1rem 2rem;
+            }
+
+            .challenges-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .challenges-tabs {
+                flex-direction: column;
+            }
+
+            .challenges-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-container {
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .challenges-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .challenge-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav container">
+            <div class="logo">ZamHack</div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="challenges.html">Browse Challenges</a></li>
+                <li><a href="my-challenges.html" class="active">My Challenges</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <img src="https://ui-avatars.com/api/?name=James+Rodriguez&background=43B0AF&color=fff" alt="Profile" class="user-avatar">
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">👤 Profile</a>
+                        <a href="my-challenges.html" class="dropdown-item">📋 My Challenges</a>
+                        <a href="#" class="dropdown-item">⚙️ Settings</a>
+                        <div style="border-top: 1px solid var(--accent-alpha-20); margin: 0.5rem 0;"></div>
+                        <a href="#" class="dropdown-item" data-logout>🚪 Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo">ZamHack</div>
+            <p class="text-muted">Student Portal</p>
+        </div>
+        <nav class="sidebar-menu">
+            <li class="sidebar-menu-item">
+                <a href="dashboard.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🏠</span>
+                    Dashboard
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="challenges.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">🎯</span>
+                    Browse Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="my-challenges.html" class="sidebar-menu-link active">
+                    <span class="sidebar-menu-icon">📋</span>
+                    My Challenges
+                </a>
+            </li>
+            <li class="sidebar-menu-item">
+                <a href="profile.html" class="sidebar-menu-link">
+                    <span class="sidebar-menu-icon">👤</span>
+                    Profile
+                </a>
+            </li>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">My Challenges</h1>
+            <p class="page-subtitle">Track your progress and manage your active challenges</p>
+        </div>
+
+        <!-- Overview Cards -->
+        <div class="challenges-overview">
+            <div class="overview-card" onclick="showTab('in-progress')">
+                <div class="overview-icon">⏳</div>
+                <span class="overview-number">3</span>
+                <div class="overview-label">In Progress</div>
+                <div class="overview-change">+1 this week</div>
+            </div>
+            
+            <div class="overview-card" onclick="showTab('submitted')">
+                <div class="overview-icon">📤</div>
+                <span class="overview-number">2</span>
+                <div class="overview-label">Submitted</div>
+                <div class="overview-change">Awaiting review</div>
+            </div>
+            
+            <div class="overview-card" onclick="showTab('completed')">
+                <div class="overview-icon">✅</div>
+                <span class="overview-number">7</span>
+                <div class="overview-label">Completed</div>
+                <div class="overview-change">95% avg score</div>
+            </div>
+            
+            <div class="overview-card">
+                <div class="overview-icon">⭐</div>
+                <span class="overview-number">2,450</span>
+                <div class="overview-label">Total Points</div>
+                <div class="overview-change">+180 this week</div>
+            </div>
+        </div>
+
+        <!-- Challenges Tabs -->
+        <div class="challenges-tabs">
+            <button class="tab-btn active" data-tab="in-progress">
+                <span>⏳</span>
+                In Progress (3)
+            </button>
+            <button class="tab-btn" data-tab="submitted">
+                <span>📤</span>
+                Submitted (2)
+            </button>
+            <button class="tab-btn" data-tab="completed">
+                <span>✅</span>
+                Completed (7)
+            </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search challenges...">
+            </div>
+            <div class="sort-controls">
+                <span style="color: var(--gray-medium); font-size: 0.9rem;">Sort by:</span>
+                <select class="form-input form-select" id="sortBy" style="min-width: 150px;">
+                    <option value="deadline">Deadline</option>
+                    <option value="progress">Progress</option>
+                    <option value="title">Title</option>
+                    <option value="company">Company</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- In Progress Tab -->
+        <div id="in-progress" class="tab-content active">
+            <div class="challenges-grid">
+                <div class="challenge-card" data-searchable>
+                    <div class="challenge-header">
+                        <div class="company-info">
+                            <div class="company-logo">TC</div>
+                            <div class="company-name">TechConnect Zamboanga</div>
+                        </div>
+                        <div class="status-badge status-in-progress">In Progress</div>
+                    </div>
+
+                    <h3 class="challenge-title">E-commerce Platform Development</h3>
+                    <p class="challenge-description">Build a complete e-commerce platform with user authentication, product catalog, shopping cart, and payment integration using modern web technologies.</p>
+
+                    <div class="challenge-progress">
+                        <div class="progress-header">
+                            <span class="progress-label">Progress</span>
+                            <span class="progress-percentage">60%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 60%"></div>
+                        </div>
+                    </div>
+
+                    <div class="challenge-meta">
+                        <div class="meta-item">
+                            <span>📅</span>
+                            <span class="deadline-soon">5 days left</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>👥</span>
+                            <span>Individual</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>🎯</span>
+                            <span>Intermediate</span>
+                        </div>
+                    </div>
+
+                    <div class="challenge-skills">
+                        <span class="skill-tag">React</span>
+                        <span class="skill-tag">Node.js</span>
+                        <span class="skill-tag">MongoDB</span>
+                        <span class="skill-tag">Stripe API</span>
+                    </div>
+
+                    <div class="challenge-actions">
+                        <button class="btn btn-primary action-btn" onclick="continueChallenge(1)">Continue Working</button>
+                        <button class="btn btn-outline action-btn" onclick="viewDetails(1)">View Details</button>
+                    </div>
+                </div>
+
+                <div class="challenge-card" data-searchable>
+                    <div class="challenge-header">
+                        <div class="company-info">
+                            <div class="company-logo">DS</div>
+                            <div class="company-name">Design Studio Pro</div>
+                        </div>
+                        <div class="status-badge status-in-progress">In Progress</div>
+                    </div>
+
+                    <h3 class="challenge-title">Mobile App UI/UX Design</h3>
+                    <p class="challenge-description">Create an intuitive and secure mobile banking application interface focusing on user experience and accessibility.</p>
+
+                    <div class="challenge-progress">
+                        <div class="progress-header">
+                            <span class="progress-label">Progress</span>
+                            <span class="progress-percentage">80%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 80%"></div>
+                        </div>
+                    </div>
+
+                    <div class="challenge-meta">
+                        <div class="meta-item">
+                            <span>📅</span>
+                            <span class="deadline-urgent">2 days left</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>👥</span>
+                            <span>Individual</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>🎯</span>
+                            <span>Beginner</span>
+                        </div>
+                    </div>
+
+                    <div class="challenge-skills">
+                        <span class="skill-tag">Figma</span>
+                        <span class="skill-tag">UI Design</span>
+                        <span class="skill-tag">Prototyping</span>
+                    </div>
+
+                    <div class="challenge-actions">
+                        <button class="btn btn-primary action-btn" onclick="continueChallenge(2)">Continue Working</button>
+                        <button class="btn btn-outline action-btn" onclick="viewDetails(2)">View Details</button>
+                    </div>
+                </div>
+
+                <div class="challenge-card" data-searchable>
+                    <div class="challenge-header">
+                        <div class="company-info">
+                            <div class="company-logo">DV</div>
+                            <div class="company-name">DataViz Solutions</div>
+                        </div>
+                        <div class="status-badge status-in-progress">In Progress</div>
+                    </div>
+
+                    <h3 class="challenge-title">Data Analytics Dashboard</h3>
+                    <p class="challenge-description">Create an interactive dashboard for business intelligence with real-time data visualization and filtering capabilities.</p>
+
+                    <div class="challenge-progress">
+                        <div class="progress-header">
+                            <span class="progress-label">Progress</span>
+                            <span class="progress-percentage">25%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: 25%"></div>
+                        </div>
+                    </div>
+
+                    <div class="challenge-meta">
+                        <div class="meta-item">
+                            <span>📅</span>
+                            <span>1 week left</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>👥</span>
+                            <span>Individual</span>
+                        </div>
+                        <div class="meta-item">
+                            <span>🎯</span>
+                            <span>Advanced</span>
+                        </div>
+                    </div>
+
+                    <div class="challenge-skills">
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">D3.js</span>
+                        <span class="skill-tag">Pandas</span>
+                        <span class="skill-tag">SQL</span>
+                    </div>
+
+                    <div class="challenge-actions">
+                        <button class="btn btn-primary action-btn" onclick="continueChallenge(3)">Continue Working</button>
+                        <button class="btn btn-outline action-btn" onclick="viewDetails(3)">View Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submitted Tab -->
+        <div id="submitted" class="tab-content">
+            <div class="challenges-grid">
+                <div class="challenge-card" data-searchable>
+                    <div class="challenge-header">
+                        <div class="company-info">
+                            <div class="company-logo">AI</div>
+                            <div class="company-name">AI Solutions Inc</div>
+                        </div>
+                        <div class="status-badge status-submitted">Under Review</div>
+                    </div>
+
+                    <h3 class="challenge-title">AI Chatbot Development</h3>
+                    <p class="challenge-description">Build an intelligent chatbot that can handle customer inquiries and provide real estate information.</p>
+
+                    <div class="submission-info">
+                        <div class="submission-title">📤 Submission Details</div>
+                        <div class="submission-details">Submitted: 3 days ago</div>
+                        <div class="submission-details">Files: chatbot.py, requirements.txt, README.md</div>
+                        <div class="submission-details">Status: Under review by company</div>
+                    </div>
+
+                    <div class="challenge-skills">
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">NLP</span>
+                        <span class="skill-tag">TensorFlow</span>
+                        <span class="skill-tag">Flask</span>
+                    </div>
+
+                    <div class="challenge-actions">
+                        <button class="btn btn-outline action-btn" onclick="viewSubmission(4)">View Submission</button>
+                        <button class="btn btn-secondary action-btn" onclick="downloadFiles(4)">Download Files</button>
+                    </div>
+                </div>
+
+                <div class="challenge-card" data-searchable>
+                    <div class="challenge-header">
+                        <div class="company-info">
+                            <div class="company-logo">FH</div>
+                            <div class="company-name">Food Hub Zamboanga</div>
+                        </div>
+                        <div class="status-badge status-submitted">Under Review</div>
+                    </div>
+
+                    <h3 class="challenge-title">Restaurant Ordering System</h3>
+                    <p class="challenge-description">Create a user-friendly web application for restaurant online ordering with menu management.</p>
+
+                    <div class="submission-info">
+                        <div class="submission-title">📤 Submission Details</div>
+                        <div class="submission-details">Submitted: 1 day ago</div>
+                        <div class="submission-details">Files: index.html, styles.css, script.js</div>
+                        <div class="submission-details">Status: Awaiting initial review</div>
+                    </div>
+
+                    <div class="challenge-skills">
+                        <span class="skill-tag">HTML</span>
+                        <span class="skill-tag">CSS</span>
+                        <span class="skill-tag">JavaScript</span>
+                        <span class="skill-tag">PHP</span>
+                    </div>
+
+                    <div class="challenge-actions">
+                        <button class="btn btn-outline action-btn" onclick="viewSubmission(5)">View Submission</button>
+                        <button class="btn btn-secondary action-btn" onclick="downloadFiles(5)">Download Files</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Tab -->
+        <div id="completed" class="tab-content">
+            <div class="challenges-grid">
+                <div class="challenge-card" data-searchable>
+                    <div class="challenge-header">
+                        <div class="company-info">
+                            <div class="company-logo">WD</div>
+                            <div class="company-name">Web Dynamics</div>
+                        </div>
+                        <div class="status-badge status-completed">Completed</div>
+                    </div>
+
+                    <h3 class="challenge-title">Portfolio Website</h3>
+                    <p class="challenge-description">Design and develop a professional portfolio website showcasing web development skills.</p>
+
+                    <div class="submission-info">
+                        <div class="submission-title">🏆 Final Results</div>
+                        <div class="submission-details">Completed: 1 week ago</div>
+                        <div class="submission-details">Final Score: <span class="submission-score">92/100</span></div>
+                        <div class="submission-details">Rank: 2nd place out of 28 participants</div>
+                        <div class="submission-details">Points Earned: +320</div>
+                    </div>
+
+                    <div class="challenge-skills">
+                        <span class="skill-tag">HTML</span>
+                        <span class="skill-tag">CSS</span>
+                        <span class="skill-tag">JavaScript</span>
+                    </div>
+
+                    <div class="challenge-actions">
+                        <button class="btn btn-outline action-btn" onclick="viewResults(6)">View Results</button>
+                        <button class="btn btn-secondary action-btn" onclick="viewFeedback(6)">View Feedback</button>
+                    </div>
+                </div>
+
+                <!-- More completed challenges would be here -->
+                <div class="empty-state" style="grid-column: span 2;">
+                    <div class="empty-icon">🎯</div>
+                    <div class="empty-title">More completed challenges coming soon!</div>
+                    <p>Keep working on your current challenges to see them here.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Challenge action functions
+        function continueChallenge(id) {
+            zamhack.showToast('Opening challenge workspace...', 'info');
+            // In a real app, this would navigate to the development environment
+            setTimeout(() => {
+                zamhack.showToast('Challenge workspace coming soon!', 'info');
+            }, 1000);
+        }
+
+        function viewDetails(id) {
+            zamhack.showToast('Opening challenge details...', 'info');
+        }
+
+        function viewSubmission(id) {
+            zamhack.showToast('Opening submission details...', 'info');
+        }
+
+        function downloadFiles(id) {
+            zamhack.showToast('Downloading submission files...', 'info');
+        }
+
+        function viewResults(id) {
+            zamhack.showToast('Opening challenge results...', 'info');
+        }
+
+        function viewFeedback(id) {
+            zamhack.showToast('Opening company feedback...', 'info');
+        }
+
+        // Search functionality
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const challengeCards = document.querySelectorAll('[data-searchable]');
+
+            challengeCards.forEach(card => {
+                const title = card.querySelector('.challenge-title').textContent.toLowerCase();
+                const company = card.querySelector('.company-name').textContent.toLowerCase();
+                const description = card.querySelector('.challenge-description').textContent.toLowerCase();
+
+                if (title.includes(searchTerm) || company.includes(searchTerm) || description.includes(searchTerm)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Sort functionality
+        function handleSort() {
+            const sortBy = document.getElementById('sortBy').value;
+            const activeTab = document.querySelector('.tab-content.active');
+            const challengeCards = Array.from(activeTab.querySelectorAll('.challenge-card[data-searchable]'));
+            const grid = activeTab.querySelector('.challenges-grid');
+
+            challengeCards.sort((a, b) => {
+                switch (sortBy) {
+                    case 'title':
+                        const titleA = a.querySelector('.challenge-title').textContent;
+                        const titleB = b.querySelector('.challenge-title').textContent;
+                        return titleA.localeCompare(titleB);
+                    
+                    case 'company':
+                        const companyA = a.querySelector('.company-name').textContent;
+                        const companyB = b.querySelector('.company-name').textContent;
+                        return companyA.localeCompare(companyB);
+                    
+                    case 'progress':
+                        const progressA = parseInt(a.querySelector('.progress-percentage')?.textContent || '0');
+                        const progressB = parseInt(b.querySelector('.progress-percentage')?.textContent || '0');
+                        return progressB - progressA; // Descending order
+                    
+                    case 'deadline':
+                    default:
+                        // Simple deadline sorting (would need actual dates in a real app)
+                        const deadlineA = a.querySelector('.challenge-meta .meta-item span:last-child').textContent;
+                        const deadlineB = b.querySelector('.challenge-meta .meta-item span:last-child').textContent;
+                        
+                        // Extract numbers for basic sorting
+                        const getDays = (text) => {
+                            const match = text.match(/(\d+)\s+days?\s+left/);
+                            return match ? parseInt(match[1]) : 999;
+                        };
+                        
+                        return getDays(deadlineA) - getDays(deadlineB);
+                }
+            });
+
+            // Re-append sorted cards
+            challengeCards.forEach(card => grid.appendChild(card));
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    showTab(tabName);
+                });
+            });
+
+            // Search
+            document.getElementById('searchInput').addEventListener('input', 
+                zamhack.debounce(handleSearch, 300));
+
+            // Sort
+            document.getElementById('sortBy').addEventListener('change', handleSort);
+
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-bar').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.transition = 'width 1s ease-out';
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+
+            // Add loading animations
+            const cards = document.querySelectorAll('.challenge-card, .overview-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+
+            // Simulate real-time updates
+            setInterval(() => {
+                // Update deadline counters (simplified simulation)
+                const deadlineElements = document.querySelectorAll('.deadline-soon, .deadline-urgent');
+                deadlineElements.forEach(element => {
+                    const currentText = element.textContent;
+                    const match = currentText.match(/(\d+)\s+days?\s+left/);
+                    if (match && Math.random() < 0.1) { // 10% chance to update
+                        const days = parseInt(match[1]);
+                        if (days > 1) {
+                            const newDays = days - 1;
+                            element.textContent = `${newDays} ${newDays === 1 ? 'day' : 'days'} left`;
+                            
+                            // Update urgency class
+                            if (newDays <= 1) {
+                                element.className = 'deadline-urgent';
+                            } else if (newDays <= 3) {
+                                element.className = 'deadline-soon';
+                            }
+                        }
+                    }
+                });
+
+                // Simulate progress updates
+                const progressBars = document.querySelectorAll('#in-progress .progress-bar');
+                progressBars.forEach(bar => {
+                    if (Math.random() < 0.05) { // 5% chance to update
+                        const currentWidth = parseInt(bar.style.width);
+                        if (currentWidth < 95) {
+                            const newWidth = Math.min(currentWidth + Math.floor(Math.random() * 5) + 1, 100);
+                            bar.style.width = newWidth + '%';
+                            
+                            const percentageElement = bar.closest('.challenge-progress').querySelector('.progress-percentage');
+                            percentageElement.textContent = newWidth + '%';
+                        }
+                    }
+                });
+            }, 30000); // Update every 30 seconds
+        });
+
+        // Add hover effects for interactive elements
+        document.querySelectorAll('.overview-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(-5px) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
